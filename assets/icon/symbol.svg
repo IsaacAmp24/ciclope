@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <g fill="#FFFFFF">
+    <!-- Libro abierto, con una ranura en el lomo -->
+    <path d="M500 616 C430 576 346 560 262 566 L262 750 C346 744 430 760 500 800 Z"/>
+    <path d="M524 616 C594 576 678 560 762 566 L762 750 C678 744 594 760 524 800 Z"/>
+    <g transform="translate(0,-46)">
+      <!-- Birrete: copa -->
+      <path d="M372 440 L372 516 C372 550 436 576 512 576 C588 576 652 550 652 516 L652 440 L512 500 Z"/>
+      <!-- Birrete: tablero -->
+      <path d="M512 262 L792 386 L512 510 L232 386 Z"/>
+    </g>
+  </g>
+  <!-- Borla -->
+  <path d="M512 340 L712 394 L712 486" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="712" cy="502" r="24" fill="#FFD166"/>
+</svg>
