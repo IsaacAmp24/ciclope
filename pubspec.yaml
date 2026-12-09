@@ -79,6 +79,7 @@ flutter:
 
   assets:
     - assets/icon/icon.png
+    - assets/icon/foreground.png
 
   # Plus Jakarta Sans (licencia OFL en assets/fonts/OFL.txt), fuente variable.
   fonts:

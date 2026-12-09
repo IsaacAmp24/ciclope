@@ -4,7 +4,11 @@ import 'database.dart';
 
 /// Carga una carrera de ejemplo: 5 ciclos cerrados, el 6.º en curso y
 /// 4 por venir. Sirve para ver la app con datos sin escribirlos a mano.
-Future<void> seedDemoData(AppDatabase db) => db.transaction(() async {
+/// [theme] es el tema de color con que queda (por defecto, Bosque).
+Future<void> seedDemoData(
+  AppDatabase db, {
+  String theme = 'bosque',
+}) => db.transaction(() async {
   await db.wipe();
   final now = DateTime.now();
   final careerId = await db
@@ -18,6 +22,7 @@ Future<void> seedDemoData(AppDatabase db) => db.transaction(() async {
           totalCredits: const Value(200),
           motto: const Value('Un ciclo a la vez.'),
           expectedGraduation: Value(DateTime(now.year + 2, 12, 15)),
+          theme: Value(theme),
         ),
       );
 

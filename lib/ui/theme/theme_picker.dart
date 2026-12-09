@@ -6,16 +6,39 @@ import '../../data/database.dart';
 import '../../providers.dart';
 import 'app_theme.dart';
 
-/// Los temas de color en una fila: se aplican al tocarlos, sin "Guardar".
-class ThemePicker extends ConsumerWidget {
-  const ThemePicker({super.key, required this.careerId});
+/// El selector de Perfil: el tema se aplica al tocarlo, sin "Guardar".
+class CareerThemePicker extends ConsumerWidget {
+  const CareerThemePicker({super.key, required this.careerId});
   final int careerId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = AppThemeKey.of(
-      ref.watch(snapshotProvider).value?.career?.theme,
+    return ThemePicker(
+      selected: AppThemeKey.of(
+        ref.watch(snapshotProvider).value?.career?.theme,
+      ),
+      onSelected: (k) => ref
+          .read(databaseProvider)
+          .saveCareer(
+            CareersCompanion(id: Value(careerId), theme: Value(k.name)),
+          ),
     );
+  }
+}
+
+/// Los temas de color en una fila.
+class ThemePicker extends StatelessWidget {
+  const ThemePicker({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+  });
+  final AppThemeKey selected;
+  final ValueChanged<AppThemeKey> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = selected;
     final brightness = Theme.of(context).brightness;
     final text = Theme.of(context).textTheme;
     final ink = Theme.of(context).colorScheme.onSurface;
@@ -29,11 +52,7 @@ class ThemePicker extends ConsumerWidget {
             label: 'Tema ${k.label}',
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => ref
-                  .read(databaseProvider)
-                  .saveCareer(
-                    CareersCompanion(id: Value(careerId), theme: Value(k.name)),
-                  ),
+              onTap: () => onSelected(k),
               child: Column(
                 children: [
                   AnimatedContainer(

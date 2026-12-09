@@ -29,10 +29,13 @@ class NowNextCard extends ConsumerWidget {
         (current == null ? agenda.nextClass(now) : null);
 
     if (current == null && next == null) {
-      return Card.outlined(
+      return Card(
         margin: EdgeInsets.zero,
         child: ListTile(
-          leading: const Icon(Icons.schedule_outlined),
+          leading: IconTile(
+            icon: Icons.schedule_outlined,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           title: Text(
             agenda.sessions.isEmpty
                 ? 'Arma tu horario'
@@ -158,7 +161,15 @@ class TodayAgendaSections extends ConsumerWidget {
               : Text('${tasks.length}', style: theme.textTheme.labelLarge),
         ),
         if (tasks.isEmpty)
-          Text('Nada vence esta semana. 🎉', style: theme.textTheme.bodySmall)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              'Nada vence esta semana. 🎉',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          )
         else
           GroupCard([
             for (final t in tasks.take(6))

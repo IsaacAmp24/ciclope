@@ -10,12 +10,16 @@ import '../providers.dart';
 import 'backup_screen.dart';
 import 'common.dart';
 import 'reminders_screen.dart';
+import 'theme/app_theme.dart';
 import 'theme/theme_picker.dart';
 
 /// Perfil y reglas de la carrera. Si todavía no hay carrera, la crea junto
 /// con todos sus ciclos.
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.initialTheme});
+
+  /// El tema que se eligió en la bienvenida, para la carrera nueva.
+  final AppThemeKey? initialTheme;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -75,6 +79,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       roundFinal: Value(_roundFinal),
       motto: Value(_motto.text.trim()),
       expectedGraduation: Value(_graduation),
+      theme: _isNew && widget.initialTheme != null
+          ? Value(widget.initialTheme!.name)
+          : const Value.absent(),
     );
     if (_isNew) {
       final current = int.parse(_currentCycle.text);
@@ -230,7 +237,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ]),
             if (!_isNew) ...[
               const SectionHeader('Apariencia'),
-              ThemePicker(careerId: _existing!.id),
+              CareerThemePicker(careerId: _existing!.id),
               const SectionHeader('Avisos'),
               GroupCard([
                 ListTile(
@@ -283,7 +290,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       action: 'Reemplazar',
                     );
                     if (!ok) return;
-                    await seedDemoData(ref.read(databaseProvider));
+                    await seedDemoData(
+                      ref.read(databaseProvider),
+                      theme: _existing!.theme,
+                    );
                     if (context.mounted) Navigator.of(context).pop();
                   },
                 ),
