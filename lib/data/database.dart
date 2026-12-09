@@ -372,7 +372,7 @@ class HabitChecks extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'mi_vida_universitaria'));
+    : super(executor ?? driftDatabase(name: 'ciclope'));
 
   @override
   int get schemaVersion => 4;

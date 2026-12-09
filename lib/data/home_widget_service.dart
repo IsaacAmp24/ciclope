@@ -16,10 +16,10 @@ class HomeWidgetService {
   static final instance = HomeWidgetService._();
 
   /// Tiene que coincidir con los entitlements de Runner y del widget.
-  static const appGroupId = 'group.com.mividauniversitaria.miVidaUniversitaria';
+  static const appGroupId = 'group.io.github.isaacamp24.ciclope';
   static const iOSKind = 'MiVidaWidget';
   static const androidProvider =
-      'com.mividauniversitaria.mi_vida_universitaria.MiVidaWidgetProvider';
+      'io.github.isaacamp24.ciclope.MiVidaWidgetProvider';
   static const dataKey = 'snapshot';
 
   bool _ready = false;

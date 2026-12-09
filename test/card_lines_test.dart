@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_vida_universitaria/ui/study/card_sheet.dart';
+import 'package:ciclope/ui/study/card_sheet.dart';
 
 void main() {
   test('pegar varias tarjetas: tab, barra, guion y dos puntos', () {

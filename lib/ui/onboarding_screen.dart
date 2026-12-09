@@ -30,10 +30,7 @@ class OnboardingScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Text(
-                'Mi vida universitaria',
-                style: theme.textTheme.headlineMedium,
-              ),
+              Text('CicloPE', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 12),
               Text(
                 'Tus cursos, notas y avance de carrera en un solo lugar. '

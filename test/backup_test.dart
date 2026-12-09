@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_vida_universitaria/data/backup.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
-import 'package:mi_vida_universitaria/data/demo_seed.dart';
+import 'package:ciclope/data/backup.dart';
+import 'package:ciclope/data/database.dart';
+import 'package:ciclope/data/demo_seed.dart';
 
 /// Todas las filas de todas las tablas, para comparar dos bases.
 Future<Map<String, List<Map<String, Object?>>>> dump(AppDatabase db) async => {
@@ -61,6 +61,14 @@ void main() {
     expect(await careers.first, isNull);
     await Backup.restore(target, Backup.parse(target, json));
     expect(await careers.first, isNotNull);
+  });
+
+  test('una copia de cuando la app se llamaba Mi vida U se restaura', () async {
+    final json = (await Backup.export(source))
+        .replaceFirst('"app": "ciclope"', '"app": "mi_vida_universitaria"');
+    expect(json, contains('"app": "mi_vida_universitaria"'));
+    await Backup.restore(target, Backup.parse(target, json));
+    expect(await dump(target), await dump(source));
   });
 
   test('un archivo cualquiera se rechaza sin tocar la base', () async {
@@ -173,6 +181,6 @@ void main() {
   });
 
   test('nombre de archivo con la fecha', () {
-    expect(Backup.fileName(DateTime(2026, 12, 8)), 'mi-vida-u-2026-12-08.json');
+    expect(Backup.fileName(DateTime(2026, 12, 8)), 'ciclope-2026-12-08.json');
   });
 }

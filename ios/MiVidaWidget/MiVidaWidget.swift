@@ -5,7 +5,7 @@ import WidgetKit
 // y arma una línea de tiempo con un cambio en cada inicio y fin de clase, así
 // el widget pasa de "Siguiente" a "Ahora" sin que se abra la app.
 
-private let appGroup = "group.com.mividauniversitaria.miVidaUniversitaria"
+private let appGroup = "group.io.github.isaacamp24.ciclope"
 
 struct Snapshot: Decodable {
   struct Klass: Decodable {
@@ -180,7 +180,7 @@ struct ClassBlock: View {
     if !state.ready {
       VStack(alignment: .leading, spacing: 4) {
         Image(systemName: "graduationcap").font(.title2).foregroundColor(.accentColor)
-        Text("Mi vida U").font(.headline)
+        Text("CicloPE").font(.headline)
         Text("Abre la app para empezar.").font(.caption).foregroundColor(.secondary)
       }
     } else if let c = state.current {

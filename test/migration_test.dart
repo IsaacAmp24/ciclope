@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
+import 'package:ciclope/data/database.dart';
 
 import 'generated_migrations/schema.dart';
 

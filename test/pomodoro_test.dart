@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
-import 'package:mi_vida_universitaria/data/pomodoro.dart';
-import 'package:mi_vida_universitaria/providers.dart';
+import 'package:ciclope/data/database.dart';
+import 'package:ciclope/data/pomodoro.dart';
+import 'package:ciclope/providers.dart';
 
 class MemoryStore implements PomodoroStore {
   String? value;

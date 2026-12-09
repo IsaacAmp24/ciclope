@@ -167,7 +167,7 @@ class _Note extends StatelessWidget {
 Future<bool> saveBackupFile(WidgetRef ref) async {
   final json = await Backup.export(ref.read(databaseProvider));
   final uri = await FilePicker.saveFile(
-    dialogTitle: 'Guardar copia de Mi vida U',
+    dialogTitle: 'Guardar copia de CicloPE',
     fileName: Backup.fileName(DateTime.now()),
     bytes: utf8.encode(json),
     mimeType: 'application/json',
@@ -197,7 +197,7 @@ Future<bool> exportBackup(
   final result = await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],
-      subject: 'Copia de Mi vida U',
+      subject: 'Copia de CicloPE',
       sharePositionOrigin: origin,
     ),
   );
@@ -209,7 +209,7 @@ Future<bool> exportBackup(
 Future<bool> importBackup(BuildContext context, WidgetRef ref) async {
   final db = ref.read(databaseProvider);
   final picked = await FilePicker.pickFile(
-    dialogTitle: 'Elige tu copia de Mi vida U',
+    dialogTitle: 'Elige tu copia de CicloPE',
     // En Android los archivos de Drive a veces no traen el tipo JSON y el
     // filtro los escondería; la validación de abajo se encarga.
     type: Platform.isIOS ? FileType.custom : FileType.any,

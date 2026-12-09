@@ -1,6 +1,7 @@
-# Mi vida universitaria
+# CicloPE
 
-Organizador personal de la vida universitaria para iPhone y Android, hecho en Flutter.
+Organizador de la vida universitaria para iPhone y Android, pensado para universidades peruanas
+(ciclos, créditos y notas de 0 a 20). Hecho en Flutter.
 Todo se guarda en el teléfono (SQLite) y funciona sin internet.
 
 ## Qué hace hoy
@@ -117,6 +118,15 @@ dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
 
 `test/migration_test.dart` comprueba que los datos de la versión anterior sobreviven.
 
+## Identificadores
+
+- Nombre visible: **CicloPE**. Paquete de Dart: `ciclope`.
+- iOS (bundle id) y Android (applicationId): `io.github.isaacamp24.ciclope`; el widget de iOS es
+  `io.github.isaacamp24.ciclope.MiVidaWidget` y los dos comparten el App Group
+  `group.io.github.isaacamp24.ciclope`.
+- Antes la app se llamaba "Mi vida U": sus copias de seguridad se siguen pudiendo restaurar.
+  Los nombres internos del widget (`MiVidaWidget`, `MiVidaWidgetProvider`) quedaron como estaban.
+
 ## Estructura
 
 ```
@@ -154,7 +164,7 @@ está al final de `pubspec.yaml`.
 ### Widget
 
 - iOS: el target `MiVidaWidget` (WidgetKit, `ios/MiVidaWidget/`) y Runner comparten el App Group
-  `group.com.mividauniversitaria.miVidaUniversitaria`. En el simulador funciona tal cual; en un
+  `group.io.github.isaacamp24.ciclope`. En el simulador funciona tal cual; en un
   iPhone de verdad hay que registrar el App Group en tu cuenta de Apple Developer (Xcode → Runner y
   MiVidaWidget → Signing & Capabilities). Con una cuenta gratuita Xcode puede no dejar usar App Groups:
   entonces la app funciona igual, pero el widget muestra "Abre la app para empezar".

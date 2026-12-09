@@ -1,4 +1,4 @@
-package com.mividauniversitaria.mi_vida_universitaria
+package io.github.isaacamp24.ciclope
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -62,7 +62,7 @@ class MiVidaWidgetProvider : HomeWidgetProvider() {
 
     val state = raw?.let { runCatching { DayState(JSONObject(it), Date()) }.getOrNull() }
     if (state == null || !state.ready) {
-      views.setTextViewText(R.id.class_label, "Mi vida U")
+      views.setTextViewText(R.id.class_label, "CicloPE")
       views.setTextColor(R.id.class_label, accent)
       views.setTextViewText(R.id.class_title, "Abre la app")
       views.setTextViewText(R.id.class_detail, "para empezar.")

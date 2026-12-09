@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_vida_universitaria/domain/grade_calculator.dart';
+import 'package:ciclope/domain/grade_calculator.dart';
 
 void main() {
   group('Caso de la propuesta: 9.0 en el 60% evaluado', () {

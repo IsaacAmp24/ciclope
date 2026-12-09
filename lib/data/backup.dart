@@ -10,12 +10,15 @@ import 'database.dart';
 class Backup {
   Backup._();
 
-  static const appId = 'mi_vida_universitaria';
+  static const appId = 'ciclope';
+
+  /// Copias hechas cuando la app se llamaba "Mi vida U": se siguen aceptando.
+  static const _legacyAppIds = {'mi_vida_universitaria'};
   static const formatVersion = 1;
 
-  /// Nombre sugerido: mi-vida-u-2026-12-08.json
+  /// Nombre sugerido: ciclope-2026-12-08.json
   static String fileName(DateTime now) =>
-      'mi-vida-u-${now.year}-${_two(now.month)}-${_two(now.day)}.json';
+      'ciclope-${now.year}-${_two(now.month)}-${_two(now.day)}.json';
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -44,10 +47,11 @@ class Backup {
     try {
       decoded = jsonDecode(source);
     } on FormatException {
-      throw const BackupException('El archivo no es una copia de Mi vida U.');
+      throw const BackupException('El archivo no es una copia de CicloPE.');
     }
-    if (decoded is! Map<String, Object?> || decoded['app'] != appId) {
-      throw const BackupException('El archivo no es una copia de Mi vida U.');
+    if (decoded is! Map<String, Object?> ||
+        !(decoded['app'] == appId || _legacyAppIds.contains(decoded['app']))) {
+      throw const BackupException('El archivo no es una copia de CicloPE.');
     }
     final format = decoded['formatVersion'];
     final schema = decoded['schemaVersion'];

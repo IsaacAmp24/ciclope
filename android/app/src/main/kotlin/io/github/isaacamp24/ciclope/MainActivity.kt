@@ -1,4 +1,4 @@
-package com.mividauniversitaria.mi_vida_universitaria
+package io.github.isaacamp24.ciclope
 
 import io.flutter.embedding.android.FlutterActivity
 

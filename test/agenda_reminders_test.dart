@@ -2,10 +2,10 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
-import 'package:mi_vida_universitaria/domain/academic_snapshot.dart';
-import 'package:mi_vida_universitaria/domain/agenda.dart';
-import 'package:mi_vida_universitaria/domain/reminders.dart';
+import 'package:ciclope/data/database.dart';
+import 'package:ciclope/domain/academic_snapshot.dart';
+import 'package:ciclope/domain/agenda.dart';
+import 'package:ciclope/domain/reminders.dart';
 
 /// intl separa "a. m." con espacios no separables; los normalizamos.
 String plain(String s) => s.replaceAll(RegExp('[\u00a0\u202f]'), ' ');

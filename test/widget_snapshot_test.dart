@@ -1,10 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
-import 'package:mi_vida_universitaria/data/demo_seed.dart';
-import 'package:mi_vida_universitaria/domain/agenda.dart';
-import 'package:mi_vida_universitaria/domain/widget_snapshot.dart';
+import 'package:ciclope/data/database.dart';
+import 'package:ciclope/data/demo_seed.dart';
+import 'package:ciclope/domain/agenda.dart';
+import 'package:ciclope/domain/widget_snapshot.dart';
 
 import 'agenda_reminders_test.dart' show loadAgenda;
 

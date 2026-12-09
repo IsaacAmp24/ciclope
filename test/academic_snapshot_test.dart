@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
-import 'package:mi_vida_universitaria/data/demo_seed.dart';
-import 'package:mi_vida_universitaria/domain/academic_snapshot.dart';
-import 'package:mi_vida_universitaria/domain/grade_calculator.dart';
+import 'package:ciclope/data/database.dart';
+import 'package:ciclope/data/demo_seed.dart';
+import 'package:ciclope/domain/academic_snapshot.dart';
+import 'package:ciclope/domain/grade_calculator.dart';
 
 Future<AcademicSnapshot> snapshotOf(AppDatabase db) async =>
     AcademicSnapshot.build(

@@ -2,11 +2,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mi_vida_universitaria/data/database.dart';
-import 'package:mi_vida_universitaria/data/demo_seed.dart';
-import 'package:mi_vida_universitaria/domain/curriculum.dart';
-import 'package:mi_vida_universitaria/domain/history.dart';
-import 'package:mi_vida_universitaria/ui/courses/history_text.dart';
+import 'package:ciclope/data/database.dart';
+import 'package:ciclope/data/demo_seed.dart';
+import 'package:ciclope/domain/curriculum.dart';
+import 'package:ciclope/domain/history.dart';
+import 'package:ciclope/ui/courses/history_text.dart';
 
 import 'academic_snapshot_test.dart' show snapshotOf;
 
