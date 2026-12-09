@@ -291,6 +291,9 @@ Future<bool> confirm(
   required String title,
   required String message,
   String action = 'Eliminar',
+  // Borrar o reemplazar datos va en rojo; cerrar un ciclo o separar un
+  // intento no pierde nada y usa el color del tema.
+  bool destructive = true,
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -303,6 +306,12 @@ Future<bool> confirm(
           child: const Text('Cancelar'),
         ),
         FilledButton(
+          style: destructive
+              ? FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: Theme.of(context).colorScheme.onError,
+                )
+              : null,
           onPressed: () => Navigator.pop(context, true),
           child: Text(action),
         ),

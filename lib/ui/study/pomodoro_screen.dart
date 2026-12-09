@@ -100,6 +100,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         content: Text('Llevas ${fmtMinutes(minutes)} de estudio.'),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.pop(context, 'discard'),
             child: const Text('Descartar'),
           ),

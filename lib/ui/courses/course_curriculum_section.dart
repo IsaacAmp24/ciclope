@@ -202,6 +202,7 @@ class CourseCurriculumSection extends ConsumerWidget {
                                 'Este intento queda como un curso aparte. Los '
                                 'requisitos se quedan con el primer intento.',
                             action: 'Separar',
+                            destructive: false,
                           );
                           if (ok) await db.linkRetake(course.id, null);
                         },

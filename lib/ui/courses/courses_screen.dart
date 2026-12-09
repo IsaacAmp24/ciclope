@@ -310,6 +310,7 @@ class _CycleHeader extends ConsumerWidget {
           '$withoutGrade curso(s) todavía tienen notas pendientes; se quedarán "en curso" hasta que las completes.',
       ].join('\n\n'),
       action: 'Cerrar ciclo',
+      destructive: false,
     );
     if (!ok) return;
     final rules = snapshot.rules;
