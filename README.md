@@ -133,6 +133,12 @@ dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
 
 `test/migration_test.dart` comprueba que los datos de la versión anterior sobreviven.
 
+## Publicar
+
+Firma de Android, GitHub Pages para la política de privacidad, firma de iPhone y la lista de lo que
+falta: [publicacion/README.md](publicacion/README.md). Los textos de las tiendas y las respuestas de
+los formularios de privacidad están en [publicacion/textos-tiendas.md](publicacion/textos-tiendas.md).
+
 ## Identificadores
 
 - Nombre visible: **CicloPE**. Paquete de Dart: `ciclope`.
