@@ -15,6 +15,7 @@ import '../agenda/agenda_tile.dart' show eventIcon;
 import '../agenda/course_agenda_section.dart' show CountdownLabel;
 import '../agenda/session_sheet.dart' show weekdayShort;
 import '../common.dart';
+import '../theme/app_theme.dart';
 import '../courses/course_detail_screen.dart';
 import 'cards_screen.dart';
 import 'habit_sheet.dart';
@@ -59,7 +60,7 @@ class StudyScreen extends ConsumerWidget {
         children: [
           const _RunningPomodoro(),
           _WeekCard(study: study, now: now),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -89,10 +90,22 @@ class StudyScreen extends ConsumerWidget {
             ],
           ),
           const SectionHeader('Tarjetas'),
-          Card.outlined(
+          Card(
             margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: const Icon(Icons.style_outlined),
+              contentPadding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
+              titleTextStyle: w(
+                theme.textTheme.bodyMedium,
+                600,
+              ).copyWith(color: theme.colorScheme.onSurface),
+              subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              leading: _IconTile(
+                icon: Icons.style_outlined,
+                color: theme.colorScheme.primary,
+              ),
               title: Text(
                 study.cards.isEmpty
                     ? 'Aún no tienes tarjetas'
@@ -104,8 +117,8 @@ class StudyScreen extends ConsumerWidget {
               ),
               subtitle: Text(
                 study.cards.isEmpty
-                    ? 'Créalas desde un curso o un tema. Te las mostramos justo antes de que las olvides.'
-                    : '${study.cards.length} en total · toca para verlas',
+                    ? 'Créalas desde un curso o un tema'
+                    : '${study.cards.length} en total',
               ),
               trailing: due.isEmpty
                   ? const Icon(Icons.chevron_right)
@@ -120,11 +133,6 @@ class StudyScreen extends ConsumerWidget {
           ),
           if (priorities.isNotEmpty) ...[
             const SectionHeader('Prioridades'),
-            Text(
-              'Evaluaciones de las próximas dos semanas y cómo vas.',
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 6),
             for (final p in priorities) _PriorityTile(p: p),
           ],
           SectionHeader(
@@ -136,25 +144,41 @@ class StudyScreen extends ConsumerWidget {
             ),
           ),
           if (habits.isEmpty)
-            Text(
-              'Pequeñas cosas que quieres hacer casi todos los días: leer, '
-              'repasar tarjetas, dormir bien. Las marcas aquí y ves tu semana.',
-              style: theme.textTheme.bodySmall,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                'Leer, repasar, dormir bien: márcalos cada día y ve tu semana.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             )
           else
-            for (final h in habits) _HabitRow(week: h, now: now),
+            GroupCard([for (final h in habits) _HabitRow(week: h, now: now)]),
           if (byCourse.isNotEmpty) ...[
             const SectionHeader('Esta semana por curso'),
-            for (final (id, minutes) in byCourse)
-              _CourseBar(
-                course: study.courseView(id)?.course,
-                minutes: minutes,
-                max: byCourse.first.$2,
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                child: Column(
+                  children: [
+                    for (final (id, minutes) in byCourse)
+                      _CourseBar(
+                        course: study.courseView(id)?.course,
+                        minutes: minutes,
+                        max: byCourse.first.$2,
+                      ),
+                  ],
+                ),
               ),
+            ),
           ],
           if (recent.isNotEmpty) ...[
             const SectionHeader('Lo último'),
-            for (final s in recent) _SessionTile(session: s, study: study),
+            GroupCard([
+              for (final s in recent) _SessionTile(session: s, study: study),
+            ]),
           ],
         ],
       ),
@@ -239,83 +263,97 @@ class _WeekCard extends ConsumerWidget {
     final todayIndex = now.weekday - 1;
     final reached = week >= goal;
 
-    return Card.filled(
-      margin: EdgeInsets.zero,
+    final p = Brand.of(context);
+    final text = theme.textTheme;
+    return Material(
+      color: p.hero,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
         onTap: () => _editGoal(context, ref, goal),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text('Esta semana', style: theme.textTheme.titleSmall),
+                  Text(
+                    'Esta semana',
+                    style: text.bodySmall?.copyWith(color: p.onHeroMuted),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.edit_outlined, size: 14, color: p.onHeroMuted),
                   const Spacer(),
                   if (streak > 1)
                     Tooltip(
                       message: 'Días seguidos estudiando',
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.local_fire_department,
-                            size: 18,
-                            color: Colors.deepOrange,
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            '$streak días seguidos',
-                            style: theme.textTheme.labelMedium,
-                          ),
-                        ],
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+                        decoration: BoxDecoration(
+                          color: p.heroTile,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.local_fire_department,
+                              size: 16,
+                              color: Color(0xFFFF8A3D),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '$streak días',
+                              style: text.labelMedium?.copyWith(
+                                color: p.onHero,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.edit_outlined,
-                    size: 16,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(
                       text: fmtMinutes(week),
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: w(
+                        text.displaySmall,
+                        700,
+                      ).copyWith(color: p.onHero, letterSpacing: -1.2),
                     ),
                     TextSpan(
                       text: '  de ${fmtMinutes(goal)}',
-                      style: theme.textTheme.bodyMedium,
+                      style: text.bodyMedium?.copyWith(color: p.onHeroMuted),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: goal == 0 ? 0 : (week / goal).clamp(0, 1),
-                  minHeight: 8,
+                  minHeight: 6,
+                  color: p.accent,
+                  backgroundColor: p.heroTile,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 reached
                     ? '¡Meta cumplida! 🎉'
-                    : 'Te faltan ${fmtMinutes(goal - week)}'
-                          '${7 - todayIndex > 1 ? ', unos ${fmtMinutes(((goal - week) / (7 - todayIndex)).ceil())} por día' : ' hoy'}.',
-                style: theme.textTheme.bodySmall,
+                    : 'Faltan ${fmtMinutes(goal - week)}'
+                          '${7 - todayIndex > 1 ? ' · ${fmtMinutes(((goal - week) / (7 - todayIndex)).ceil())} por día' : ' hoy'}',
+                style: text.bodySmall?.copyWith(color: p.onHeroMuted),
               ),
               const SizedBox(height: 14),
               SizedBox(
-                height: 64,
+                height: 62,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -327,27 +365,27 @@ class _WeekCard extends ConsumerWidget {
                             Tooltip(
                               message: fmtMinutes(days[i]),
                               child: Container(
-                                width: 18,
+                                width: 22,
                                 height: maxDay == 0
-                                    ? 3
-                                    : 3 + 40 * days[i] / maxDay,
+                                    ? 4
+                                    : 4 + 36 * days[i] / maxDay,
                                 decoration: BoxDecoration(
                                   color: i == todayIndex
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.primary.withValues(
-                                          alpha: i > todayIndex ? 0.12 : 0.45,
-                                        ),
-                                  borderRadius: BorderRadius.circular(4),
+                                      ? p.accent
+                                      : i > todayIndex
+                                      ? p.heroTile
+                                      : p.onHero.withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
                             Text(
                               weekdayShort[i],
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: i == todayIndex
-                                    ? FontWeight.bold
-                                    : null,
+                              style: text.labelSmall?.copyWith(
+                                color: i == todayIndex
+                                    ? p.onHero
+                                    : p.onHeroMuted,
                               ),
                             ),
                           ],
@@ -428,17 +466,17 @@ class _PriorityTile extends StatelessWidget {
       if (p.dueCards > 0) '${p.dueCards} tarjetas para hoy',
     ];
     final behind = p.minutesLast7Days == 0 && p.daysLeft <= 7;
-    return Card.outlined(
-      margin: const EdgeInsets.only(bottom: 6),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
+        padding: const EdgeInsets.fromLTRB(14, 14, 10, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(eventIcon(p.event.kind), color: color),
-                const SizedBox(width: 10),
+                _IconTile(icon: eventIcon(p.event.kind), color: color),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +484,9 @@ class _PriorityTile extends StatelessWidget {
                       Text(p.event.title, style: theme.textTheme.titleSmall),
                       Text(
                         '${c.name} · ${describeWhen(p.event.start, DateTime.now(), withTime: !p.event.allDay)}',
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -455,11 +495,13 @@ class _PriorityTile extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 34, top: 4),
+              padding: const EdgeInsets.only(left: 50, top: 8),
               child: Text(
                 details.join(' · '),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: behind ? theme.colorScheme.error : null,
+                  color: behind
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -503,85 +545,82 @@ class _HabitRow extends ConsumerWidget {
     final h = week.habit;
     final today = now.weekday - 1;
     final db = ref.read(databaseProvider);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => showHabitSheet(context, existing: h),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Icon(habitIcon(h.iconKey), size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(h.name, style: theme.textTheme.bodyLarge),
-                          Text(
-                            week.reached
-                                ? '¡Meta de la semana cumplida!'
-                                : '${week.count} de ${h.targetPerWeek} esta semana',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: week.reached
-                                  ? theme.colorScheme.primary
-                                  : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+    Widget day(int i) => GestureDetector(
+      // Se puede corregir cualquier día de esta semana que ya pasó.
+      onTap: i > today
+          ? null
+          : () => db.setHabitDone(
+              h.id,
+              weekStart(now).add(Duration(days: i)),
+              !week.days[i],
+            ),
+      child: Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: week.days[i]
+              ? theme.colorScheme.primary
+              : i > today
+              ? null
+              : theme.colorScheme.surface,
+          border: i == today && !week.days[i]
+              ? Border.all(color: theme.colorScheme.primary, width: 2)
+              : null,
+        ),
+        child: week.days[i]
+            ? Icon(Icons.check, size: 17, color: theme.colorScheme.onPrimary)
+            : Text(
+                weekdayShort[i],
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: i > today
+                      ? theme.colorScheme.outline
+                      : theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => showHabitSheet(context, existing: h),
+            child: Row(
+              children: [
+                _IconTile(
+                  icon: habitIcon(h.iconKey),
+                  color: theme.colorScheme.primary,
+                  size: 32,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    h.name,
+                    style: w(theme.textTheme.bodyMedium, 600),
+                  ),
+                ),
+                Text(
+                  week.reached
+                      ? '¡Meta cumplida!'
+                      : '${week.count} de ${h.targetPerWeek}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: week.reached
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          for (var i = 0; i < 7; i++)
-            GestureDetector(
-              // Se puede corregir cualquier día de esta semana que ya pasó.
-              onTap: i > today
-                  ? null
-                  : () => db.setHabitDone(
-                      h.id,
-                      weekStart(now).add(Duration(days: i)),
-                      !week.days[i],
-                    ),
-              child: Padding(
-                padding: const EdgeInsets.all(2),
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: week.days[i]
-                        ? theme.colorScheme.primary
-                        : i > today
-                        ? null
-                        : theme.colorScheme.surfaceContainerHighest,
-                    border: i == today && !week.days[i]
-                        ? Border.all(color: theme.colorScheme.primary, width: 2)
-                        : null,
-                  ),
-                  child: week.days[i]
-                      ? Icon(
-                          Icons.check,
-                          size: 16,
-                          color: theme.colorScheme.onPrimary,
-                        )
-                      : Text(
-                          weekdayShort[i],
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: i > today ? theme.colorScheme.outline : null,
-                          ),
-                        ),
-                ),
-              ),
-            ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [for (var i = 0; i < 7; i++) day(i)],
+          ),
         ],
       ),
     );
@@ -624,11 +663,11 @@ class _CourseBar extends StatelessWidget {
               builder: (context, box) => Align(
                 alignment: Alignment.centerLeft,
                 child: Container(
-                  height: 12,
+                  height: 8,
                   width: max == 0 ? 0 : box.maxWidth * minutes / max,
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
               ),
@@ -667,18 +706,22 @@ class _SessionTile extends StatelessWidget {
               dateOnly(now).subtract(const Duration(days: 1))
         ? 'Ayer'
         : fmtShortDate(session.start);
+    final theme = Theme.of(context);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(
-        session.isPomodoro
+      contentPadding: const EdgeInsets.fromLTRB(14, 2, 16, 2),
+      leading: _IconTile(
+        icon: session.isPomodoro
             ? Icons.timer_outlined
             : Icons.edit_calendar_outlined,
-        color: course == null ? null : courseColor(course.colorIndex),
+        color: course == null
+            ? theme.colorScheme.onSurfaceVariant
+            : courseColor(course.colorIndex),
       ),
       title: Text(
         [course?.name ?? 'Otras cosas', ?topic?.title].join(' · '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        style: w(theme.textTheme.bodyMedium, 600),
       ),
       subtitle: Text(
         [
@@ -688,8 +731,33 @@ class _SessionTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: Text(fmtMinutes(session.minutes)),
+      subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+      trailing: Text(
+        fmtMinutes(session.minutes),
+        style: theme.textTheme.labelLarge,
+      ),
       onTap: () => showLogStudySheet(context, existing: session),
     );
   }
+}
+
+/// Ícono en un recuadro suave del mismo color.
+class _IconTile extends StatelessWidget {
+  const _IconTile({required this.icon, required this.color, this.size = 38});
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(size * 0.32),
+    ),
+    child: Icon(icon, size: size / 2, color: color),
+  );
 }
