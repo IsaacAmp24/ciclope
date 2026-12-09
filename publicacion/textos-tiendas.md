@@ -78,8 +78,8 @@ Elige entre cinco temas de color y usa el modo claro u oscuro de tu teléfono.
 
 Se llenan después de publicar `docs/` con GitHub Pages (ver `publicacion/README.md`).
 
-- Política de privacidad: `https://isaacamp24.github.io/mi_vida_universitaria/privacidad.html`
-- Soporte (App Store) y sitio web: `https://isaacamp24.github.io/mi_vida_universitaria/`
+- Política de privacidad: `https://isaacamp24.github.io/ciclope/privacidad.html`
+- Soporte (App Store) y sitio web: `https://isaacamp24.github.io/ciclope/`
 - Correo de contacto: [TU CORREO DE CONTACTO]
 
 ## Formularios de privacidad y contenido

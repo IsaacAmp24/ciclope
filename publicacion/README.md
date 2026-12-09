@@ -23,11 +23,11 @@ contraseñas del trabajo.
 
 Las dos tiendas piden una URL pública de la política, y App Store una de soporte. `docs/` ya las tiene.
 
-1. En GitHub, repo `IsaacAmp24/mi_vida_universitaria` → **Settings → Pages**.
+1. En GitHub, repo `IsaacAmp24/ciclope` → **Settings → Pages**.
 2. **Source**: Deploy from a branch → rama `main`, carpeta `/docs` → Save.
 3. En unos minutos quedan en:
-   - `https://isaacamp24.github.io/mi_vida_universitaria/`
-   - `https://isaacamp24.github.io/mi_vida_universitaria/privacidad.html`
+   - `https://isaacamp24.github.io/ciclope/`
+   - `https://isaacamp24.github.io/ciclope/privacidad.html`
 
 GitHub Pages gratis necesita que el repo sea **público**. Si quieres el código privado, publica solo
 la carpeta `docs/` en otro repo público tuyo, o en otro sitio tuyo.
