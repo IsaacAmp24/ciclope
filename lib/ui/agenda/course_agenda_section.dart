@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
 import '../../domain/agenda.dart';
+import '../../domain/course_style.dart';
 import '../../domain/reminders.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 import 'agenda_screen.dart';
 import 'agenda_tile.dart';
 import 'event_form_screen.dart';
@@ -24,6 +26,7 @@ class CourseAgendaSection extends ConsumerWidget {
     if (agenda == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final now = DateTime.now();
+    final color = courseColor(course.colorIndex);
     final sessions = agenda.sessionsOf(course.id)
       ..sort(
         (a, b) => a.weekday != b.weekday
@@ -56,10 +59,10 @@ class CourseAgendaSection extends ConsumerWidget {
           ),
         ),
         if (sessions.isEmpty)
-          Card.outlined(
+          Card(
             margin: EdgeInsets.zero,
             child: ListTile(
-              leading: const Icon(Icons.schedule_outlined),
+              leading: IconTile(icon: Icons.schedule_outlined, color: color),
               title: const Text('Aún sin horario'),
               subtitle: const Text(
                 'Agrega los días y horas de clase para verlos en tu agenda y recibir avisos.',
@@ -68,32 +71,26 @@ class CourseAgendaSection extends ConsumerWidget {
             ),
           )
         else
-          Card.outlined(
-            margin: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final s in sessions)
-                  ListTile(
-                    leading: CircleAvatar(
-                      radius: 16,
-                      child: Text(weekdayShort[s.weekday - 1]),
-                    ),
-                    title: Text(weekdayNames[s.weekday - 1]),
-                    subtitle: Text(
-                      [
-                        '${fmtTime(atMinute(now, s.startMinute))} – ${fmtTime(atMinute(now, s.endMinute))}',
-                        s.kind.label,
-                        if ((s.room.isNotEmpty ? s.room : course.room)
-                            .isNotEmpty)
-                          s.room.isNotEmpty ? s.room : course.room,
-                      ].join(' · '),
-                    ),
-                    trailing: const Icon(Icons.edit_outlined, size: 18),
-                    onTap: () => showSessionSheet(context, existing: s),
-                  ),
-              ],
-            ),
-          ),
+          GroupCard([
+            for (final s in sessions)
+              ListTile(
+                leading: _DayTile(
+                  letter: weekdayShort[s.weekday - 1],
+                  color: color,
+                ),
+                title: Text(weekdayNames[s.weekday - 1]),
+                subtitle: Text(
+                  [
+                    '${fmtTime(atMinute(now, s.startMinute))} – ${fmtTime(atMinute(now, s.endMinute))}',
+                    s.kind.label,
+                    if ((s.room.isNotEmpty ? s.room : course.room).isNotEmpty)
+                      s.room.isNotEmpty ? s.room : course.room,
+                  ].join(' · '),
+                ),
+                trailing: const Icon(Icons.edit_outlined, size: 18),
+                onTap: () => showSessionSheet(context, existing: s),
+              ),
+          ]),
         SectionHeader(
           'Próximo',
           trailing: TextButton.icon(
@@ -106,14 +103,15 @@ class CourseAgendaSection extends ConsumerWidget {
           Text(
             'Sin evaluaciones ni tareas por delante. Anota la fecha del próximo examen '
             'y te avisamos con tiempo.',
-            style: theme.textTheme.bodySmall,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           )
-        else ...[
-          for (final e in events)
-            Card.filled(
-              margin: const EdgeInsets.only(bottom: 6),
-              child: ListTile(
-                leading: Icon(eventIcon(e.kind)),
+        else
+          GroupCard([
+            for (final e in events)
+              ListTile(
+                leading: IconTile(icon: eventIcon(e.kind), color: color),
                 title: Text(e.title),
                 subtitle: Text(
                   '${e.kind.label} · ${describeWhen(e.start, now, withTime: !e.allDay)}',
@@ -128,10 +126,9 @@ class CourseAgendaSection extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
-          for (final t in tasks)
-            TaskTile(task: t, now: now, course: course, showCourse: false),
-        ],
+            for (final t in tasks)
+              TaskTile(task: t, now: now, course: course, showCourse: false),
+          ]),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -171,9 +168,35 @@ class CountdownLabel extends StatelessWidget {
     };
     return Text(
       text,
-      style: theme.textTheme.labelLarge?.copyWith(
+      style: w(theme.textTheme.labelLarge, 700).copyWith(
         color: soon ? theme.colorScheme.error : theme.colorScheme.primary,
-        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+}
+
+/// Inicial del día en un cuadrado redondeado, como los íconos del resto.
+class _DayTile extends StatelessWidget {
+  const _DayTile({required this.letter, required this.color});
+  final String letter;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 38,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        letter,
+        style: w(
+          Theme.of(context).textTheme.titleSmall,
+          700,
+        ).copyWith(color: color),
       ),
     );
   }

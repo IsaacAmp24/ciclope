@@ -164,10 +164,15 @@ class _PrerequisitesSheetState extends ConsumerState<_PrerequisitesSheet> {
                             : selected.length == 1
                             ? '1 curso marcado'
                             : '${selected.length} cursos marcados',
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(140, 52),
+                      ),
                       onPressed: () async {
                         await ref
                             .read(databaseProvider)

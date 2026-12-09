@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/demo_seed.dart';
+import '../domain/course_style.dart';
 import '../providers.dart';
 import 'backup_screen.dart';
 import 'common.dart';
@@ -212,85 +213,106 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               textCapitalization: TextCapitalization.sentences,
             ),
             const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.celebration_outlined),
-              title: const Text('Graduación estimada'),
-              subtitle: Text(fmtDate(_graduation)),
-              onTap: () async {
-                final d = await pickDate(context, _graduation);
-                if (d != null) setState(() => _graduation = d);
-              },
-            ),
+            GroupCard([
+              ListTile(
+                leading: IconTile(
+                  icon: Icons.celebration_outlined,
+                  color: courseColors[3],
+                ),
+                title: const Text('Graduación estimada'),
+                subtitle: Text(fmtDate(_graduation)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final d = await pickDate(context, _graduation);
+                  if (d != null) setState(() => _graduation = d);
+                },
+              ),
+            ]),
             if (!_isNew) ...[
               const SectionHeader('Apariencia'),
               ThemePicker(careerId: _existing!.id),
               const SectionHeader('Avisos'),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.notifications_outlined),
-                title: const Text('Recordatorios'),
-                subtitle: Text(
-                  _existing!.notificationsEnabled
-                      ? 'Activados'
-                      : 'Clases, exámenes, entregas y resumen del día',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const RemindersScreen(),
+              GroupCard([
+                ListTile(
+                  leading: IconTile(
+                    icon: Icons.notifications_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: const Text('Recordatorios'),
+                  subtitle: Text(
+                    _existing!.notificationsEnabled
+                        ? 'Activados'
+                        : 'Clases, exámenes, entregas y resumen del día',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RemindersScreen(),
+                    ),
                   ),
                 ),
-              ),
+              ]),
               const SectionHeader('Tus datos'),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.save_alt_outlined),
-                title: const Text('Copia de seguridad'),
-                subtitle: const Text('Guardar o restaurar en un archivo'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
+              GroupCard([
+                ListTile(
+                  leading: IconTile(
+                    icon: Icons.save_alt_outlined,
+                    color: courseColors[2],
+                  ),
+                  title: const Text('Copia de seguridad'),
+                  subtitle: const Text('Guardar o restaurar en un archivo'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const BackupScreen(),
+                    ),
+                  ),
                 ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.auto_awesome_outlined),
-                title: const Text('Cargar datos de ejemplo'),
-                subtitle: const Text('Reemplaza todo lo que tienes.'),
-                onTap: () async {
-                  final ok = await confirm(
-                    context,
-                    title: '¿Reemplazar tus datos?',
-                    message: 'Se borrará todo lo que tienes y se cargará una carrera de ejemplo.',
-                    action: 'Reemplazar',
-                  );
-                  if (!ok) return;
-                  await seedDemoData(ref.read(databaseProvider));
-                  if (context.mounted) Navigator.of(context).pop();
-                },
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  Icons.delete_outline,
-                  color: Theme.of(context).colorScheme.error,
+                ListTile(
+                  leading: IconTile(
+                    icon: Icons.auto_awesome_outlined,
+                    color: courseColors[0],
+                  ),
+                  title: const Text('Cargar datos de ejemplo'),
+                  subtitle: const Text('Reemplaza todo lo que tienes.'),
+                  onTap: () async {
+                    final ok = await confirm(
+                      context,
+                      title: '¿Reemplazar tus datos?',
+                      message: 'Se borrará todo lo que tienes y se cargará una carrera de ejemplo.',
+                      action: 'Reemplazar',
+                    );
+                    if (!ok) return;
+                    await seedDemoData(ref.read(databaseProvider));
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
                 ),
-                title: const Text('Borrar todo y empezar de nuevo'),
-                onTap: () async {
-                  final ok = await confirm(
-                    context,
-                    title: '¿Borrar todo?',
-                    message:
-                        'Se eliminarán tu carrera, cursos, notas, horario, eventos y tareas. '
-                        'No se puede deshacer, salvo que tengas una copia de seguridad.',
-                    action: 'Borrar todo',
-                  );
-                  if (!ok) return;
-                  await ref.read(databaseProvider).wipe();
-                  if (context.mounted) Navigator.of(context).pop();
-                },
-              ),
+                ListTile(
+                  leading: IconTile(
+                    icon: Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  title: Text(
+                    'Borrar todo y empezar de nuevo',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  onTap: () async {
+                    final ok = await confirm(
+                      context,
+                      title: '¿Borrar todo?',
+                      message:
+                          'Se eliminarán tu carrera, cursos, notas, horario, eventos y tareas. '
+                          'No se puede deshacer, salvo que tengas una copia de seguridad.',
+                      action: 'Borrar todo',
+                    );
+                    if (!ok) return;
+                    await ref.read(databaseProvider).wipe();
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                ),
+              ]),
             ],
           ],
         ),

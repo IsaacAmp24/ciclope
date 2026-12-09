@@ -417,7 +417,13 @@ ThemeData buildTheme(AppThemeKey key, Brightness brightness) {
       checkmarkColor: p.onAction,
       // El relleno ya marca la opción; el ✓ tapaba el ícono del curso.
       showCheckmark: false,
-      labelStyle: text.labelLarge?.copyWith(color: p.ink),
+      // FilterChip no usa secondaryLabelStyle al marcarse: el color por
+      // estado deja el texto claro sobre el relleno en ambos tipos de chip.
+      labelStyle: text.labelLarge?.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? p.onAction : p.ink,
+        ),
+      ),
       secondaryLabelStyle: text.labelLarge?.copyWith(color: p.onAction),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(

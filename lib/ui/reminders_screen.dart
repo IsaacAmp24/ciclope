@@ -8,6 +8,7 @@ import '../domain/agenda.dart';
 import '../domain/reminders.dart';
 import '../providers.dart';
 import 'common.dart';
+import 'theme/app_theme.dart';
 
 /// Ajustes de avisos. Cada cambio se guarda al momento y los avisos del
 /// teléfono se reprograman solos (ver ReminderSync).
@@ -48,6 +49,10 @@ class RemindersScreen extends ConsumerWidget {
       await save(CareersCompanion(notificationsEnabled: Value(v)));
     }
 
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
     final plan = on
         ? planReminders(
             agenda,
@@ -72,7 +77,7 @@ class RemindersScreen extends ConsumerWidget {
             children: [
               Icon(icon, size: 20, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
-              Text(title, style: theme.textTheme.titleSmall),
+              Text(title, style: w(theme.textTheme.titleSmall, 700)),
             ],
           ),
           const SizedBox(height: 8),
@@ -97,13 +102,15 @@ class RemindersScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Card.filled(
+          Card(
             margin: EdgeInsets.zero,
             child: SwitchListTile(
-              secondary: Icon(
-                on
+              contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+              secondary: IconTile(
+                icon: on
                     ? Icons.notifications_active
                     : Icons.notifications_off_outlined,
+                color: theme.colorScheme.primary,
               ),
               title: const Text('Avisos en este teléfono'),
               subtitle: const Text(
@@ -249,29 +256,38 @@ class RemindersScreen extends ConsumerWidget {
             if (plan.isEmpty)
               Text(
                 'Nada programado en las próximas dos semanas. Agrega tu horario, exámenes o tareas.',
-                style: theme.textTheme.bodySmall,
+                style: muted,
               )
             else ...[
-              Text(
-                '${plan.length} programados para los próximos 14 días. '
-                'Se renuevan cada vez que abres la app.',
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: 4),
-              for (final r in plan.take(8))
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.notifications_none, size: 20),
-                  title: Text(r.title),
-                  subtitle: Text(
-                    '${_capitalize(describeWhen(r.at, DateTime.now()))}\n${r.body}',
-                  ),
-                  isThreeLine: true,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                child: Text(
+                  '${plan.length} programados para los próximos 14 días. '
+                  'Se renuevan cada vez que abres la app.',
+                  style: muted,
                 ),
+              ),
+              GroupCard([
+                for (final r in plan.take(8))
+                  ListTile(
+                    leading: IconTile(
+                      icon: Icons.notifications_none,
+                      color: theme.colorScheme.primary,
+                      size: 34,
+                    ),
+                    title: Text(r.title),
+                    subtitle: Text(
+                      '${_capitalize(describeWhen(r.at, DateTime.now()))}\n${r.body}',
+                    ),
+                    isThreeLine: true,
+                  ),
+              ]),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
               icon: const Icon(Icons.send_outlined),
               label: const Text('Enviar un aviso de prueba'),
               onPressed: () async {

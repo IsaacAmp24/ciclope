@@ -5,6 +5,7 @@ import '../../data/database.dart';
 import '../../domain/curriculum.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 import 'curriculum_screen.dart' show openCourse;
 import 'prerequisites_sheet.dart';
 import 'subject_style.dart';
@@ -49,6 +50,14 @@ class CourseCurriculumSection extends ConsumerWidget {
       _ => null,
     };
 
+    final label = w(
+      theme.textTheme.labelMedium,
+      600,
+    ).copyWith(color: scheme.onSurfaceVariant);
+    final small = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,28 +69,28 @@ class CourseCurriculumSection extends ConsumerWidget {
             onPressed: () => showPrerequisitesSheet(context, subject),
           ),
         ),
-        Card.outlined(
+        Card(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(look.icon, color: look.accent(scheme)),
-                    const SizedBox(width: 8),
+                    IconTile(icon: look.icon, color: look.accent(scheme)),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(switch (subject.approvedAttempt) {
                         final a? when subject.attempts.length > 1 =>
                           'Aprobado en la ${attemptLabel(subject.attemptNumber(a.course.id))}',
                         _ => subject.state.label,
-                      }, style: theme.textTheme.titleSmall),
+                      }, style: w(theme.textTheme.titleSmall, 700)),
                     ),
                   ],
                 ),
                 if (stateText != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 10),
                   Text(stateText, style: theme.textTheme.bodySmall),
                 ],
                 if (subject.state == SubjectState.porRepetir && isLatest) ...[
@@ -93,13 +102,13 @@ class CourseCurriculumSection extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 12),
-                Text('Pide', style: theme.textTheme.labelLarge),
+                Text('Pide', style: label),
                 const SizedBox(height: 4),
                 if (subject.requires.isEmpty && subject.minCredits == 0)
                   Text(
                     'Ningún curso antes. Si el sílabo pide alguno, agrégalo en '
                     '"Requisitos".',
-                    style: theme.textTheme.bodySmall,
+                    style: small,
                   )
                 else
                   Wrap(
@@ -121,7 +130,7 @@ class CourseCurriculumSection extends ConsumerWidget {
                   ),
                 if (subject.unlocks.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Text('Abre', style: theme.textTheme.labelLarge),
+                  Text('Abre', style: label),
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
@@ -145,13 +154,13 @@ class CourseCurriculumSection extends ConsumerWidget {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         'Y después ${after.length - subject.unlocks.length == 1 ? 'otro curso más' : '${after.length - subject.unlocks.length} cursos más'}.',
-                        style: theme.textTheme.bodySmall,
+                        style: small,
                       ),
                     ),
                 ],
                 if (subject.attempts.length > 1) ...[
                   const SizedBox(height: 12),
-                  Text('Intentos', style: theme.textTheme.labelLarge),
+                  Text('Intentos', style: label),
                   for (final a in subject.attempts)
                     ListTile(
                       dense: true,
@@ -218,7 +227,7 @@ class CourseCurriculumSection extends ConsumerWidget {
                           Text(
                             'Así cuenta como un solo curso: el que apruebes '
                             'cumple sus requisitos.',
-                            style: theme.textTheme.bodySmall,
+                            style: small,
                           ),
                           Align(
                             alignment: Alignment.centerRight,

@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/backup.dart';
+import '../domain/course_style.dart';
 import '../providers.dart';
 import 'common.dart';
 
@@ -67,46 +68,48 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           Text(
             'Todo vive en tu teléfono. Guarda una copia en un archivo para '
             'pasarla a otro teléfono o tenerla a salvo.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 20),
-          Card.outlined(
-            margin: EdgeInsets.zero,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.save_alt_outlined),
-                  title: const Text('Guardar una copia'),
-                  subtitle: Text(
-                    Platform.isIOS
-                        ? 'En Archivos o iCloud Drive.'
-                        : 'En Descargas o Google Drive.',
-                  ),
-                  enabled: !_busy,
-                  onTap: _save,
-                ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                ListTile(
-                  key: _exportButton,
-                  leading: const Icon(Icons.ios_share_outlined),
-                  title: const Text('Enviar una copia'),
-                  subtitle: const Text(
-                    'Por correo, WhatsApp o a otro teléfono.',
-                  ),
-                  enabled: !_busy,
-                  onTap: _export,
-                ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
-                ListTile(
-                  leading: const Icon(Icons.restore_outlined),
-                  title: const Text('Restaurar una copia'),
-                  subtitle: const Text('Reemplaza lo que tienes ahora.'),
-                  enabled: !_busy,
-                  onTap: _import,
-                ),
-              ],
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: 20),
+          GroupCard([
+            ListTile(
+              leading: IconTile(
+                icon: Icons.save_alt_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              title: const Text('Guardar una copia'),
+              subtitle: Text(
+                Platform.isIOS
+                    ? 'En Archivos o iCloud Drive.'
+                    : 'En Descargas o Google Drive.',
+              ),
+              enabled: !_busy,
+              onTap: _save,
+            ),
+            ListTile(
+              key: _exportButton,
+              leading: IconTile(
+                icon: Icons.ios_share_outlined,
+                color: courseColors[2],
+              ),
+              title: const Text('Enviar una copia'),
+              subtitle: const Text('Por correo, WhatsApp o a otro teléfono.'),
+              enabled: !_busy,
+              onTap: _export,
+            ),
+            ListTile(
+              leading: IconTile(
+                icon: Icons.restore_outlined,
+                color: courseColors[3],
+              ),
+              title: const Text('Restaurar una copia'),
+              subtitle: const Text('Reemplaza lo que tienes ahora.'),
+              enabled: !_busy,
+              onTap: _import,
+            ),
+          ]),
           if (_busy)
             const Padding(
               padding: EdgeInsets.only(top: 16),
@@ -156,7 +159,14 @@ class _Note extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ],
       ),
     );

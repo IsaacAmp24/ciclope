@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
+import '../../domain/course_style.dart';
 import '../../domain/study.dart';
 import '../../providers.dart';
 import '../common.dart';
@@ -32,6 +33,7 @@ class CourseStudySection extends ConsumerWidget {
     final week = study.minutesThisWeek(now, courseId: course.id);
     final total = study.totalMinutes(courseId: course.id);
     final active = course.status == CourseStatus.enCurso;
+    final color = courseColor(course.colorIndex);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,59 +100,75 @@ class CourseStudySection extends ConsumerWidget {
             'Anota los temas del sílabo y marca cuáles ya dominas: así sabes qué '
             'te falta antes de cada examen. Cada tema puede tener apuntes, '
             'enlaces y tarjetas.',
-            style: theme.textTheme.bodySmall,
-          )
-        else ...[
-          if (topics.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: mastered / topics.length,
-                  minHeight: 6,
-                ),
-              ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-          for (final t in topics)
-            ListTile(
-              contentPadding: const EdgeInsets.only(left: 0, right: 4),
-              leading: IconButton(
-                tooltip: 'Cambiar a "${nextTopicStatus(t.status).label}"',
-                icon: Icon(
-                  topicIcon(t.status),
-                  color: t.status == TopicStatus.dominado
-                      ? theme.colorScheme.primary
-                      : null,
-                ),
-                onPressed: () => ref
-                    .read(databaseProvider)
-                    .saveTopic(
-                      TopicsCompanion(
-                        id: Value(t.id),
-                        status: Value(nextTopicStatus(t.status)),
+          )
+        else
+          GroupCard([
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: mastered / topics.length,
+                        minHeight: 6,
+                        color: color,
+                        backgroundColor: color.withValues(alpha: 0.14),
                       ),
                     ),
+                  ),
+                  Text(
+                    '$mastered de ${topics.length} dominados',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-              title: Text(
-                t.title,
-                style: t.status == TopicStatus.dominado
-                    ? TextStyle(color: theme.colorScheme.onSurfaceVariant)
-                    : null,
-              ),
-              subtitle: Text(
-                [
-                  t.status.label,
-                  if (study.cardsOf(topicId: t.id).length case final n
-                      when n > 0)
-                    n == 1 ? '1 tarjeta' : '$n tarjetas',
-                  if (t.notes.isNotEmpty) 'con apuntes',
-                ].join(' · '),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openTopic(context, existing: t, courseId: course.id),
             ),
-        ],
+            for (final t in topics)
+              ListTile(
+                contentPadding: const EdgeInsets.only(left: 4, right: 12),
+                leading: IconButton(
+                  tooltip: 'Cambiar a "${nextTopicStatus(t.status).label}"',
+                  icon: Icon(
+                    topicIcon(t.status),
+                    color: t.status == TopicStatus.dominado ? color : null,
+                  ),
+                  onPressed: () => ref
+                      .read(databaseProvider)
+                      .saveTopic(
+                        TopicsCompanion(
+                          id: Value(t.id),
+                          status: Value(nextTopicStatus(t.status)),
+                        ),
+                      ),
+                ),
+                title: Text(
+                  t.title,
+                  style: t.status == TopicStatus.dominado
+                      ? TextStyle(color: theme.colorScheme.onSurfaceVariant)
+                      : null,
+                ),
+                subtitle: Text(
+                  [
+                    t.status.label,
+                    if (study.cardsOf(topicId: t.id).length case final n
+                        when n > 0)
+                      n == 1 ? '1 tarjeta' : '$n tarjetas',
+                    if (t.notes.isNotEmpty) 'con apuntes',
+                  ].join(' · '),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    openTopic(context, existing: t, courseId: course.id),
+              ),
+          ]),
       ],
     );
   }
