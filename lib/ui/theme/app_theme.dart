@@ -257,6 +257,26 @@ class Brand extends ThemeExtension<Brand> {
   Brand lerp(Brand? other, double t) => t < 0.5 || other == null ? this : other;
 }
 
+/// Los colores del widget de la pantalla de inicio, en ARGB, para que se vea
+/// con el mismo tema que la app. Va dentro del JSON que lee el widget.
+Map<String, Object?> widgetColors(AppThemeKey key) {
+  Map<String, int> of(Brightness b) {
+    final p = key.palette(b);
+    final dark = b == Brightness.dark;
+    return {
+      'bg': p.card.toARGB32(),
+      'text': p.ink.toARGB32(),
+      'secondary': p.muted.toARGB32(),
+      'accent': p.action.toARGB32(),
+      'alert': (dark ? const Color(0xFFFF8A80) : const Color(0xFFC2362B))
+          .toARGB32(),
+      'line': p.line.toARGB32(),
+    };
+  }
+
+  return {'light': of(Brightness.light), 'dark': of(Brightness.dark)};
+}
+
 const fontFamily = 'PlusJakartaSans';
 
 /// Peso de la letra. La fuente es variable: además de [FontWeight] se fija el

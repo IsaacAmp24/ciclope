@@ -8,6 +8,7 @@ import '../data/notification_service.dart';
 import '../domain/agenda.dart';
 import '../domain/reminders.dart';
 import '../providers.dart';
+import 'theme/app_theme.dart';
 
 /// Mantiene los avisos y el widget de la pantalla de inicio al día: los
 /// rehace cuando cambia algo (una clase, un examen, una tarea, los ajustes) y
@@ -50,7 +51,10 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
     final value = ref.read(agendaProvider);
     if (value.isLoading) return;
     final agenda = value.value;
-    await HomeWidgetService.instance.update(agenda);
+    await HomeWidgetService.instance.update(
+      agenda,
+      colors: widgetColors(AppThemeKey.of(agenda?.snapshot.career?.theme)),
+    );
     final career = agenda?.snapshot.career;
     if (agenda == null || career == null) return;
     final service = NotificationService.instance;

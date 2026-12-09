@@ -31,10 +31,11 @@ class HomeWidgetService {
     _ready = true;
   }
 
-  Future<void> update(Agenda? agenda) async {
+  /// [colors] son los del tema elegido (ver `widgetColors`).
+  Future<void> update(Agenda? agenda, {Map<String, Object?>? colors}) async {
     if (!Platform.isIOS && !Platform.isAndroid) return;
     final now = DateTime.now();
-    final snapshot = buildWidgetSnapshot(agenda, now);
+    final snapshot = {...buildWidgetSnapshot(agenda, now), 'theme': ?colors};
     final json = jsonEncode(snapshot);
     // generatedAt cambia siempre; comparamos el resto para no despertar al
     // widget sin motivo.

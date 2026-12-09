@@ -14,7 +14,7 @@ Todo se guarda en el teléfono (SQLite) y funciona sin internet.
 - **Fórmula de notas**: componentes con peso, varias notas por componente y "se eliminan las N más bajas".
 - **Cálculos**: promedio actual, cuánto necesitas para aprobar, máximo posible, simulador, promedio del ciclo y promedio acumulado ponderado por créditos.
 - **Malla curricular**: todos los ciclos con el estado de cada curso.
-- Modo claro y oscuro, según el teléfono.
+- Modo claro y oscuro, según el teléfono, y cinco temas de color (ver [Diseño](#diseño)).
 
 ### Fase 2: día a día
 
@@ -92,6 +92,21 @@ La lógica vive en `lib/domain/study.dart` y `lib/domain/spaced_repetition.dart`
 
 La lógica vive en `lib/domain/curriculum.dart` y `lib/domain/history.dart` (con tests).
 
+## Diseño
+
+- **Temas** (Perfil → Apariencia): Bosque (el de siempre), Océano, Lavanda, Mostaza y Terracota.
+  Cada uno tiene su modo claro y oscuro, que sigue al teléfono. Se guarda en la carrera
+  (`careers.theme`, esquema v5), así que viaja en la copia de seguridad.
+- Los colores de cada tema están en `lib/ui/theme/app_theme.dart` (`Palette`); de ahí salen el
+  `ColorScheme` de Material, los componentes y los colores del widget. En las pantallas se leen con
+  `Brand.of(context)`.
+- **Letra**: Plus Jakarta Sans (licencia OFL, `assets/fonts/OFL.txt`). Es una fuente variable: el
+  grosor se pone con `w(estilo, peso)` de `app_theme.dart`; `TextStyle(fontWeight: ...)` solo no cambia nada.
+- Piezas comunes en `lib/ui/common.dart`: `GroupCard` (filas en una tarjeta, con separadores),
+  `IconTile` (ícono sobre un cuadrado suave de color) y `SaveAction` (botón Guardar del AppBar).
+- La pantalla de inicio (splash) es neutra, crema en claro y casi negra en oscuro, porque el sistema la
+  dibuja antes de que la app sepa qué tema elegiste.
+
 ## Cómo correrla
 
 ```bash
@@ -143,7 +158,7 @@ Android compila contra el SDK 37 (lo exige `flutter_local_notifications` 23).
 ### Ícono y pantalla de inicio
 
 Las fuentes están en `assets/icon/`: `symbol.svg` (birrete sobre libro, en blanco), `background.svg`
-(degradado morado del tema, `#7C5CD6`) e `icon.svg` (los dos juntos). Si cambias el dibujo, vuelve a
+(degradado verde de Bosque, de `#3E5A43` a `#22362A`) e `icon.svg` (los dos juntos). Si cambias el dibujo, vuelve a
 generar los PNG y luego los íconos y el splash:
 
 ```bash
@@ -171,6 +186,10 @@ está al final de `pubspec.yaml`.
 - Android: `MiVidaWidgetProvider.kt` + `res/layout/mi_vida_widget.xml`.
 - Lo que muestran sale de `lib/domain/widget_snapshot.dart` (con test); los dos lados repiten la misma
   regla para "ahora", "siguiente" y "tareas de la semana".
+- Los colores son los del tema elegido: la app los manda en el mismo JSON (`theme`, claro y oscuro,
+  de `widgetColors()` en `app_theme.dart`) y el widget usa los del modo en que esté el teléfono. En
+  Android 12 o más el cambio a modo oscuro se ve sin abrir la app. Antes de que la app los mande, usa
+  los de Bosque (`res/values*/widget_colors.xml`).
 
 Nota: desde Flutter 3.47, Material y Cupertino son paquetes aparte
 (`package:material_ui` y `package:cupertino_ui`), por eso los imports no usan

@@ -16,13 +16,16 @@ struct Snapshot: Decodable {
     let color: Int64
     var startDate: Date { Date(timeIntervalSince1970: start / 1000) }
     var endDate: Date { Date(timeIntervalSince1970: end / 1000) }
-    var tint: Color {
-      Color(
-        red: Double((color >> 16) & 0xFF) / 255,
-        green: Double((color >> 8) & 0xFF) / 255,
-        blue: Double(color & 0xFF) / 255
-      )
+    var tint: Color { argb(color) }
+  }
+
+  /// Los colores del tema que eligió en la app, para claro y oscuro.
+  struct Theme: Decodable {
+    struct Shades: Decodable {
+      let bg, text, secondary, accent, alert, line: Int64
     }
+    let light: Shades
+    let dark: Shades
   }
 
   struct Eval: Decodable {
@@ -44,12 +47,46 @@ struct Snapshot: Decodable {
   let classes: [Klass]?
   let evals: [Eval]?
   let tasks: [Pending]?
+  let theme: Theme?
 
   static func load() -> Snapshot? {
     guard let raw = UserDefaults(suiteName: appGroup)?.string(forKey: "snapshot"),
       let data = raw.data(using: .utf8)
     else { return nil }
     return try? JSONDecoder().decode(Snapshot.self, from: data)
+  }
+}
+
+func argb(_ v: Int64) -> Color {
+  Color(
+    red: Double((v >> 16) & 0xFF) / 255,
+    green: Double((v >> 8) & 0xFF) / 255,
+    blue: Double(v & 0xFF) / 255
+  )
+}
+
+/// Los colores con que se pinta el widget. Sin tema (la app aún no lo guardó)
+/// usa los del sistema con el verde de Bosque.
+struct WidgetPalette {
+  let bg, text, secondary, accent, alert, line: Color
+
+  init(_ theme: Snapshot.Theme?, dark: Bool) {
+    guard let t = theme else {
+      bg = Color(UIColor.systemBackground)
+      text = .primary
+      secondary = .secondary
+      accent = dark ? argb(0xC6DE6E) : argb(0x2E4532)
+      alert = .red
+      line = Color(UIColor.separator)
+      return
+    }
+    let s = dark ? t.dark : t.light
+    bg = argb(s.bg)
+    text = argb(s.text)
+    secondary = argb(s.secondary)
+    accent = argb(s.accent)
+    alert = argb(s.alert)
+    line = argb(s.line)
   }
 }
 
@@ -105,7 +142,8 @@ struct DayState {
           title: "Examen parcial", course: "Derecho Civil", kind: "Examen",
           at: (now.timeIntervalSince1970 + 3 * 86400) * 1000, allDay: false)
       ],
-      tasks: [.init(title: "Informe", due: (now.timeIntervalSince1970 + 86400) * 1000)]
+      tasks: [.init(title: "Informe", due: (now.timeIntervalSince1970 + 86400) * 1000)],
+      theme: nil
     )
     return DayState(sample, at: now)
   }
@@ -114,6 +152,7 @@ struct DayState {
 struct Entry: TimelineEntry {
   let date: Date
   let state: DayState
+  var theme: Snapshot.Theme? = nil
 }
 
 struct Provider: TimelineProvider {
@@ -122,9 +161,13 @@ struct Provider: TimelineProvider {
   }
 
   func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
-    let state = DayState(Snapshot.load(), at: Date())
+    let snapshot = Snapshot.load()
+    let state = DayState(snapshot, at: Date())
     // En la galería de widgets mostramos un ejemplo si la app aún está vacía.
-    completion(Entry(date: Date(), state: context.isPreview && !state.ready ? .sample : state))
+    completion(
+      Entry(
+        date: Date(), state: context.isPreview && !state.ready ? .sample : state,
+        theme: snapshot?.theme))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
@@ -140,7 +183,7 @@ struct Provider: TimelineProvider {
     }
     // A medianoche cambian los días que faltan y las tareas de la semana.
     dates.insert(cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now))!)
-    let entries = dates.sorted().map { Entry(date: $0, state: DayState(snapshot, at: $0)) }
+    let entries = dates.sorted().map { Entry(date: $0, state: DayState(snapshot, at: $0), theme: snapshot?.theme) }
     completion(Timeline(entries: entries, policy: .atEnd))
   }
 }
@@ -175,13 +218,14 @@ private func dayLabel(_ d: Date, from now: Date) -> String {
 struct ClassBlock: View {
   let state: DayState
   let date: Date
+  let p: WidgetPalette
 
   var body: some View {
     if !state.ready {
       VStack(alignment: .leading, spacing: 4) {
-        Image(systemName: "graduationcap").font(.title2).foregroundColor(.accentColor)
+        Image(systemName: "graduationcap").font(.title2).foregroundColor(p.accent)
         Text("CicloPE").font(.headline)
-        Text("Abre la app para empezar.").font(.caption).foregroundColor(.secondary)
+        Text("Abre la app para empezar.").font(.caption).foregroundColor(p.secondary)
       }
     } else if let c = state.current {
       row(label: "Ahora", klass: c, detail: "hasta \(time(c.endDate))")
@@ -189,7 +233,7 @@ struct ClassBlock: View {
       row(label: dayLabel(n.startDate, from: date), klass: n, detail: time(n.startDate))
     } else {
       VStack(alignment: .leading, spacing: 2) {
-        Text("CLASES").font(.caption2.weight(.semibold)).foregroundColor(.secondary)
+        Text("CLASES").font(.caption2.weight(.semibold)).foregroundColor(p.secondary)
         Text("Sin clases esta semana").font(.subheadline.weight(.semibold))
       }
     }
@@ -202,7 +246,7 @@ struct ClassBlock: View {
         Text(label.uppercased()).font(.caption2.weight(.semibold)).foregroundColor(klass.tint)
         Text(klass.title).font(.headline).lineLimit(2).minimumScaleFactor(0.85)
         Text(klass.place.isEmpty ? detail : "\(detail) · \(klass.place)")
-          .font(.caption).foregroundColor(.secondary).lineLimit(1)
+          .font(.caption).foregroundColor(p.secondary).lineLimit(1)
       }
     }
     .fixedSize(horizontal: false, vertical: true)
@@ -211,6 +255,7 @@ struct ClassBlock: View {
 
 struct TasksLine: View {
   let state: DayState
+  let p: WidgetPalette
 
   var body: some View {
     if state.ready {
@@ -219,7 +264,7 @@ struct TasksLine: View {
         Text(text).lineLimit(1).minimumScaleFactor(0.8)
       }
       .font(.caption)
-      .foregroundColor(state.overdue > 0 ? .red : .secondary)
+      .foregroundColor(state.overdue > 0 ? p.alert : p.secondary)
     }
   }
 
@@ -239,20 +284,21 @@ struct TasksLine: View {
 
 struct EvalBlock: View {
   let state: DayState
+  let p: WidgetPalette
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text("PRÓXIMA EVALUACIÓN").font(.caption2.weight(.semibold)).foregroundColor(.secondary)
+      Text("PRÓXIMA EVALUACIÓN").font(.caption2.weight(.semibold)).foregroundColor(p.secondary)
       if let e = state.eval {
         Text(countdown).font(.title3.weight(.bold))
-          .foregroundColor(state.evalDays <= 3 ? .red : .accentColor)
+          .foregroundColor(state.evalDays <= 3 ? p.alert : p.accent)
         Text(e.title).font(.subheadline.weight(.semibold)).lineLimit(2)
         let detail = [e.course, e.allDay ? "" : time(e.date)].filter { !$0.isEmpty }
         if !detail.isEmpty {
-          Text(detail.joined(separator: " · ")).font(.caption).foregroundColor(.secondary).lineLimit(1)
+          Text(detail.joined(separator: " · ")).font(.caption).foregroundColor(p.secondary).lineLimit(1)
         }
       } else {
-        Text("Nada en los próximos 30 días").font(.subheadline).foregroundColor(.secondary)
+        Text("Nada en los próximos 30 días").font(.subheadline).foregroundColor(p.secondary)
       }
     }
   }
@@ -268,32 +314,39 @@ struct EvalBlock: View {
 
 struct WidgetView: View {
   @Environment(\.widgetFamily) private var family
+  @Environment(\.colorScheme) private var scheme
   let entry: Entry
 
+  private var p: WidgetPalette { WidgetPalette(entry.theme, dark: scheme == .dark) }
+
   var body: some View {
+    content.foregroundColor(p.text).widgetBackground(p.bg)
+  }
+
+  @ViewBuilder private var content: some View {
     switch family {
     case .systemMedium:
       HStack(alignment: .top, spacing: 14) {
         VStack(alignment: .leading, spacing: 6) {
-          ClassBlock(state: entry.state, date: entry.date)
+          ClassBlock(state: entry.state, date: entry.date, p: p)
           if let l = entry.state.later {
             Text("Después: \(l.title) · \(time(l.startDate))")
-              .font(.caption).foregroundColor(.secondary).lineLimit(2)
+              .font(.caption).foregroundColor(p.secondary).lineLimit(2)
           }
           Spacer(minLength: 0)
-          TasksLine(state: entry.state)
+          TasksLine(state: entry.state, p: p)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         if entry.state.ready {
-          Divider()
-          EvalBlock(state: entry.state).frame(maxWidth: .infinity, alignment: .leading)
+          Rectangle().fill(p.line).frame(width: 1)
+          EvalBlock(state: entry.state, p: p).frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     default:
       VStack(alignment: .leading, spacing: 6) {
-        ClassBlock(state: entry.state, date: entry.date)
+        ClassBlock(state: entry.state, date: entry.date, p: p)
         Spacer(minLength: 0)
-        TasksLine(state: entry.state)
+        TasksLine(state: entry.state, p: p)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -301,11 +354,11 @@ struct WidgetView: View {
 }
 
 extension View {
-  @ViewBuilder func widgetBackground() -> some View {
+  @ViewBuilder func widgetBackground(_ color: Color) -> some View {
     if #available(iOS 17.0, *) {
-      containerBackground(for: .widget) { Color(UIColor.systemBackground) }
+      containerBackground(for: .widget) { color }
     } else {
-      padding().background(Color(UIColor.systemBackground))
+      padding().background(color)
     }
   }
 }
@@ -314,7 +367,7 @@ extension View {
 struct MiVidaWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "MiVidaWidget", provider: Provider()) { entry in
-      WidgetView(entry: entry).widgetBackground()
+      WidgetView(entry: entry)
     }
     .configurationDisplayName("Tu día")
     .description("Tu clase de ahora o la siguiente, tus tareas y la próxima evaluación.")

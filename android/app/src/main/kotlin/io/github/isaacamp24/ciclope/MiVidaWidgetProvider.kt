@@ -3,6 +3,8 @@ package io.github.isaacamp24.ciclope
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -56,17 +58,27 @@ class MiVidaWidgetProvider : HomeWidgetProvider() {
         R.id.widget_root,
         HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java),
     )
-    val accent = ContextCompat.getColor(context, R.color.widget_accent)
-    val alert = ContextCompat.getColor(context, R.color.widget_alert)
-    val secondary = ContextCompat.getColor(context, R.color.widget_secondary)
+    val json = raw?.let { runCatching { JSONObject(it) }.getOrNull() }
+    val c = WidgetColors(context, json?.optJSONObject("theme"))
+    val accent = c.accent
+    val alert = c.alert
+    val secondary = c.secondary
+    views.paint(R.id.widget_bg, "setColorFilter", c.bg)
+    for (id in intArrayOf(R.id.class_title, R.id.eval_title)) {
+      views.paint(id, "setTextColor", c.text)
+    }
+    for (id in intArrayOf(R.id.class_detail, R.id.class_later, R.id.eval_label, R.id.eval_detail)) {
+      views.paint(id, "setTextColor", c.secondary)
+    }
+    views.paint(R.id.divider, "setBackgroundColor", c.line)
 
-    val state = raw?.let { runCatching { DayState(JSONObject(it), Date()) }.getOrNull() }
+    val state = json?.let { runCatching { DayState(it, Date()) }.getOrNull() }
     if (state == null || !state.ready) {
       views.setTextViewText(R.id.class_label, "CicloPE")
-      views.setTextColor(R.id.class_label, accent)
+      views.paint(R.id.class_label, "setTextColor", accent)
       views.setTextViewText(R.id.class_title, "Abre la app")
       views.setTextViewText(R.id.class_detail, "para empezar.")
-      views.setInt(R.id.class_bar, "setColorFilter", accent)
+      views.paint(R.id.class_bar, "setColorFilter", accent)
       views.setViewVisibility(R.id.class_later, View.GONE)
       views.setTextViewText(R.id.tasks, "")
       views.setViewVisibility(R.id.divider, View.GONE)
@@ -78,10 +90,10 @@ class MiVidaWidgetProvider : HomeWidgetProvider() {
     val shown = state.current ?: state.next
     if (shown == null) {
       views.setTextViewText(R.id.class_label, "Clases")
-      views.setTextColor(R.id.class_label, secondary)
+      views.paint(R.id.class_label, "setTextColor", secondary)
       views.setTextViewText(R.id.class_title, "Sin clases esta semana")
       views.setTextViewText(R.id.class_detail, "")
-      views.setInt(R.id.class_bar, "setColorFilter", secondary)
+      views.paint(R.id.class_bar, "setColorFilter", secondary)
     } else {
       val label = if (state.current != null) "Ahora" else dayLabel(shown.start, state.now)
       val detail =
@@ -103,7 +115,7 @@ class MiVidaWidgetProvider : HomeWidgetProvider() {
 
     // Tareas
     views.setTextViewText(R.id.tasks, state.tasksText())
-    views.setTextColor(R.id.tasks, if (state.overdue > 0) alert else secondary)
+    views.paint(R.id.tasks, "setTextColor", if (state.overdue > 0) alert else secondary)
 
     // Evaluación
     views.setViewVisibility(R.id.divider, if (wide) View.VISIBLE else View.GONE)
@@ -122,7 +134,7 @@ class MiVidaWidgetProvider : HomeWidgetProvider() {
             else -> "En ${state.evalDays} días"
           },
       )
-      views.setTextColor(R.id.eval_countdown, if (state.evalDays <= 3) alert else accent)
+      views.paint(R.id.eval_countdown, "setTextColor", if (state.evalDays <= 3) alert else accent)
       views.setTextViewText(R.id.eval_title, eval.title)
       views.setTextViewText(
           R.id.eval_detail,
@@ -132,6 +144,52 @@ class MiVidaWidgetProvider : HomeWidgetProvider() {
       )
     }
     return views
+  }
+}
+
+/**
+ * Un color para el modo claro y otro para el oscuro. [night] dice en qué modo
+ * está el teléfono ahora, para Android 11 o anterior.
+ */
+private class Shade(val light: Int, val dark: Int, val night: Boolean)
+
+/**
+ * Los colores del tema que eligió en la app (vienen en el JSON). Sin tema, los
+ * de widget_colors.xml (values y values-night), que son los de Bosque.
+ */
+private class WidgetColors(private val context: Context, theme: JSONObject?) {
+  private val light = theme?.optJSONObject("light")
+  private val dark = theme?.optJSONObject("dark")
+  private val night =
+      (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+          Configuration.UI_MODE_NIGHT_YES
+
+  private fun shade(key: String, fallback: Int): Shade {
+    // El recurso ya viene resuelto para el modo actual: sirve de respaldo a los dos.
+    val f = ContextCompat.getColor(context, fallback)
+    return Shade(light?.optColor(key) ?: f, dark?.optColor(key) ?: f, night)
+  }
+
+  val bg = shade("bg", R.color.widget_bg)
+  val text = shade("text", R.color.widget_text)
+  val secondary = shade("secondary", R.color.widget_secondary)
+  val accent = shade("accent", R.color.widget_accent)
+  val alert = shade("alert", R.color.widget_alert)
+  val line = shade("line", R.color.widget_divider)
+}
+
+private fun JSONObject.optColor(key: String): Int? =
+    if (has(key)) optLong(key).toInt() else null
+
+/**
+ * Pinta con el color del modo en que esté el teléfono. Desde Android 12 manda
+ * los dos y el sistema elige, así cambia solo al pasar a modo oscuro.
+ */
+private fun RemoteViews.paint(id: Int, method: String, s: Shade) {
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    setColorInt(id, method, s.light, s.dark)
+  } else {
+    setInt(id, method, if (s.night) s.dark else s.light)
   }
 }
 

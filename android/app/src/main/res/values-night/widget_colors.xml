@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bosque oscuro. La app manda los colores del tema elegido en el JSON. -->
 <resources>
-    <color name="widget_bg">#FF1D1B20</color>
-    <color name="widget_text">#FFE6E1E5</color>
-    <color name="widget_secondary">#FFCAC4D0</color>
-    <color name="widget_accent">#FFCFBCFF</color>
-    <color name="widget_alert">#FFFFB4AB</color>
-    <color name="widget_divider">#33FFFFFF</color>
+    <color name="widget_bg">#FF1B1E1D</color>
+    <color name="widget_text">#FFECEDEA</color>
+    <color name="widget_secondary">#FFA2A5A0</color>
+    <color name="widget_accent">#FFC6DE6E</color>
+    <color name="widget_alert">#FFFF8A80</color>
+    <color name="widget_divider">#FF2B2E2D</color>
 </resources>
