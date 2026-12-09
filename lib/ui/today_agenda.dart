@@ -149,7 +149,7 @@ class TodayAgendaSections extends ConsumerWidget {
       children: [
         if (today.isNotEmpty) ...[
           const SectionHeader('Hoy también'),
-          _Group([for (final i in today) AgendaTile(item: i, dense: true)]),
+          GroupCard([for (final i in today) AgendaTile(item: i, dense: true)]),
         ],
         SectionHeader(
           'Tareas pendientes',
@@ -160,7 +160,7 @@ class TodayAgendaSections extends ConsumerWidget {
         if (tasks.isEmpty)
           Text('Nada vence esta semana. 🎉', style: theme.textTheme.bodySmall)
         else
-          _Group([
+          GroupCard([
             for (final t in tasks.take(6))
               TaskTile(
                 task: t,
@@ -170,7 +170,7 @@ class TodayAgendaSections extends ConsumerWidget {
           ]),
         if (exams.isNotEmpty) ...[
           const SectionHeader('Próximas evaluaciones'),
-          _Group([
+          GroupCard([
             for (final e in exams)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -206,26 +206,3 @@ class TodayAgendaSections extends ConsumerWidget {
 }
 
 /// Una lista agrupada en una tarjeta, con separadores finos.
-class _Group extends StatelessWidget {
-  const _Group(this.children);
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          children: [
-            for (final (i, c) in children.indexed) ...[
-              if (i > 0) const Divider(indent: 16, endIndent: 16),
-              c,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}

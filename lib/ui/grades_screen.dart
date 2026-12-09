@@ -8,6 +8,7 @@ import '../providers.dart';
 import 'common.dart';
 import 'courses/course_detail_screen.dart';
 import 'profile_screen.dart';
+import 'theme/app_theme.dart';
 
 /// Rendimiento: promedios del ciclo y de la carrera, y la historia por ciclo.
 class GradesScreen extends ConsumerWidget {
@@ -27,27 +28,13 @@ class GradesScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          MetricRow(
-            children: [
-              MetricTile(
-                label: 'Promedio acumulado',
-                value: fmtGrade(s.careerAverage),
-                footnote: 'ponderado por créditos',
-              ),
-              MetricTile(
-                label: 'Promedio del ciclo',
-                value: fmtGrade(current?.average),
-                valueColor: gradeColor(context, current?.average, rules),
-                footnote: 'con las notas de hoy',
-              ),
-            ],
-          ),
+          _Summary(snapshot: s),
           if (current != null && current.courses.isNotEmpty) ...[
             SectionHeader('Rendimiento · ${current.cycle.name}'),
-            Card.outlined(
+            Card(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Column(
                   children: [
                     for (final c
@@ -58,12 +45,23 @@ class GradesScreen extends ConsumerWidget {
                         ))
                       _GradeBar(course: c, rules: rules),
                     Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 6),
-                      child: Text(
-                        'La línea marca el ${fmtGrade(rules.passingThreshold)}, lo mínimo para aprobar'
-                        '${rules.roundFinal ? ' con redondeo' : ''}. '
-                        'Los cursos con menor nota van primero.',
-                        style: theme.textTheme.labelSmall,
+                      padding: const EdgeInsets.only(top: 6, bottom: 4),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 2,
+                            height: 12,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Mínimo para aprobar · '
+                            '${fmtGrade(rules.passingThreshold)}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -73,27 +71,30 @@ class GradesScreen extends ConsumerWidget {
           ],
           if (history.isNotEmpty) ...[
             const SectionHeader('Promedio por ciclo'),
-            Card.outlined(
+            Card(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
                 child: _CycleHistory(cycles: history, rules: rules),
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.rule),
-            title: Text(
-              'Apruebas con ${fmtGrade(rules.passingGrade)}'
-              '${rules.roundFinal ? ' · el promedio final se redondea' : ''}',
+          const SizedBox(height: 20),
+          GroupCard([
+            ListTile(
+              leading: const Icon(Icons.rule),
+              title: Text('Apruebas con ${fmtGrade(rules.passingGrade)}'),
+              subtitle: Text(
+                rules.roundFinal
+                    ? 'El promedio final se redondea'
+                    : 'Sin redondeo',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+              ),
             ),
-            subtitle: const Text('Cámbialo en Perfil y carrera.'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-            ),
-          ),
+          ]),
         ],
       ),
     );
@@ -127,7 +128,7 @@ class _GradeBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     course.course.name,
-                    style: theme.textTheme.bodyMedium,
+                    style: w(theme.textTheme.bodyMedium, 600),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -145,26 +146,27 @@ class _GradeBar extends StatelessWidget {
                 final w = box.maxWidth;
                 final threshold = rules.passingThreshold / maxGrade * w;
                 return SizedBox(
-                  height: 10,
+                  height: 8,
                   child: Stack(
+                    clipBehavior: Clip.none,
                     children: [
                       Container(
                         decoration: BoxDecoration(
                           color: color.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                       Container(
                         width: ((grade ?? 0) / maxGrade * w).clamp(0, w),
                         decoration: BoxDecoration(
                           color: color,
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                       Positioned(
                         left: threshold - 1,
-                        top: 0,
-                        bottom: 0,
+                        top: -2,
+                        bottom: -2,
                         child: Container(
                           width: 2,
                           color: theme.colorScheme.onSurface,
@@ -191,6 +193,7 @@ class _CycleHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
     const height = 120.0;
     return SizedBox(
       height: height + 40,
@@ -206,29 +209,91 @@ class _CycleHistory extends StatelessWidget {
                   children: [
                     Text(
                       fmtGrade(c.average),
-                      style: theme.textTheme.labelSmall,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: c.cycle.isCurrent
+                            ? null
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Container(
                       height: (c.average! / maxGrade * height).clamp(4, height),
                       decoration: BoxDecoration(
                         color: c.cycle.isCurrent
-                            ? theme.colorScheme.tertiary
-                            : theme.colorScheme.primary,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(6),
-                        ),
+                            ? primary
+                            : primary.withValues(alpha: 0.28),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${c.cycle.number}',
-                      style: theme.textTheme.labelSmall,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cabecera en el color del tema: promedio acumulado y el del ciclo.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.snapshot});
+  final AcademicSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Brand.of(context);
+    final text = Theme.of(context).textTheme;
+    final current = snapshot.currentCycle;
+    Widget number(String value, String label, {bool big = false}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: w(big ? text.displaySmall : text.headlineSmall, 700).copyWith(
+            color: p.onHero,
+            letterSpacing: big ? -1.2 : -0.5,
+            height: 1,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: text.bodySmall?.copyWith(color: p.onHeroMuted)),
+      ],
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: number(
+              fmtGrade(snapshot.careerAverage),
+              'Promedio acumulado',
+              big: true,
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            decoration: BoxDecoration(
+              color: p.heroTile,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: number(
+              fmtGrade(current?.average),
+              current == null ? 'Ciclo actual' : current.cycle.name,
+            ),
+          ),
         ],
       ),
     );

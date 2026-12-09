@@ -5,6 +5,7 @@ import '../../data/database.dart';
 import '../../domain/course_style.dart';
 import '../../domain/reminders.dart';
 import '../../providers.dart';
+import '../theme/app_theme.dart';
 import 'task_form_screen.dart';
 
 /// Una tarea con su casilla para marcarla como hecha.
@@ -40,7 +41,7 @@ class TaskTile extends ConsumerWidget {
     ];
 
     return ListTile(
-      contentPadding: const EdgeInsets.only(left: 4, right: 8),
+      contentPadding: const EdgeInsets.only(left: 6, right: 16),
       leading: Checkbox(
         value: done,
         onChanged: (v) => ref
@@ -52,18 +53,18 @@ class TaskTile extends ConsumerWidget {
       ),
       title: Text(
         task.title,
-        style: done
-            ? TextStyle(
-                decoration: TextDecoration.lineThrough,
-                color: scheme.onSurfaceVariant,
-              )
-            : null,
+        style: w(theme.textTheme.bodyMedium, 600).copyWith(
+          decoration: done ? TextDecoration.lineThrough : null,
+          color: done ? scheme.onSurfaceVariant : null,
+        ),
       ),
       subtitle: details.isEmpty
           ? null
           : Text(
               details.join(' · '),
-              style: overdue ? TextStyle(color: scheme.error) : null,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: overdue ? scheme.error : scheme.onSurfaceVariant,
+              ),
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -75,12 +76,12 @@ class TaskTile extends ConsumerWidget {
             ),
           if (course != null)
             Container(
-              width: 4,
-              height: 28,
-              margin: const EdgeInsets.only(left: 6),
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.only(left: 8),
               decoration: BoxDecoration(
                 color: courseColor(course!.colorIndex),
-                borderRadius: BorderRadius.circular(2),
+                shape: BoxShape.circle,
               ),
             ),
         ],

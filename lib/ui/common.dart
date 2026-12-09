@@ -56,6 +56,31 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
+/// Tarjeta blanca con filas separadas por líneas finas.
+class GroupCard extends StatelessWidget {
+  const GroupCard(this.children, {super.key});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          children: [
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0) const Divider(indent: 16, endIndent: 16),
+              c,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Tarjeta pequeña con un número y su etiqueta.
 class MetricTile extends StatelessWidget {
   const MetricTile({

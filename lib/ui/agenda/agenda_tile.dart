@@ -6,6 +6,7 @@ import '../../domain/agenda.dart';
 import '../../domain/course_style.dart';
 import '../../domain/reminders.dart';
 import '../../providers.dart';
+import '../theme/app_theme.dart';
 import '../courses/course_detail_screen.dart';
 import 'event_form_screen.dart';
 import 'task_form_screen.dart';
@@ -41,63 +42,83 @@ class AgendaTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final muted = theme.colorScheme.onSurfaceVariant;
     final color = agendaColor(context, item);
-    final muted = item.cancelled || item.isDone;
-    final time = item.allDay
-        ? 'Todo el día'
-        : item.end == null
-        ? fmtTime(item.start)
-        : '${fmtTime(item.start)}\n${fmtTime(item.end!)}';
-    final titleStyle =
-        (dense ? theme.textTheme.bodyMedium : theme.textTheme.titleSmall)
-            ?.copyWith(
-              decoration: muted ? TextDecoration.lineThrough : null,
-              color: muted ? theme.colorScheme.onSurfaceVariant : null,
-            );
+    final off = item.cancelled || item.isDone;
+    final titleStyle = w(text.bodyMedium, 600).copyWith(
+      decoration: off ? TextDecoration.lineThrough : null,
+      color: off ? muted : null,
+    );
     final subtitle = item.cancelled
         ? 'No hay clase · ${item.subtitle}'
         : item.subtitle;
 
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
       onTap: () => openAgendaItem(context, ref, item),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: dense ? 4 : 8),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 64,
-                child: Text(
-                  time,
-                  style: theme.textTheme.labelSmall,
-                  textAlign: TextAlign.right,
-                ),
+        padding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: dense ? 10 : 12,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: off ? 0.07 : 0.14),
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 10),
-              Container(
-                width: 4,
-                decoration: BoxDecoration(
-                  color: muted ? color.withValues(alpha: 0.35) : color,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+              child: Icon(
+                agendaIcon(item),
+                size: 19,
+                color: off ? color.withValues(alpha: 0.5) : color,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(item.title, style: titleStyle),
-                    if (subtitle.isNotEmpty)
-                      Text(subtitle, style: theme.textTheme.bodySmall),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    style: titleStyle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (subtitle.isNotEmpty)
+                    Text(
+                      subtitle,
+                      style: text.bodySmall?.copyWith(color: muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
               ),
-              Icon(agendaIcon(item), size: 18, color: color),
-            ],
-          ),
+            ),
+            const SizedBox(width: 10),
+            if (item.allDay)
+              Text(
+                'Todo el día',
+                style: text.labelSmall?.copyWith(color: muted),
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    fmtTime(item.start),
+                    style: text.labelLarge?.copyWith(color: off ? muted : null),
+                  ),
+                  if (item.end != null)
+                    Text(
+                      fmtTime(item.end!),
+                      style: text.labelSmall?.copyWith(color: muted),
+                    ),
+                ],
+              ),
+          ],
         ),
       ),
     );

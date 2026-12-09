@@ -114,7 +114,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen>
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<CalendarView>(
@@ -133,7 +133,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen>
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
           child: Row(
             children: [
               IconButton(
@@ -145,7 +145,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen>
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleSmall,
+                  style: theme.textTheme.titleMedium,
                 ),
               ),
               IconButton(
@@ -221,8 +221,10 @@ class _DayList extends StatelessWidget {
       );
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 96),
-      children: [for (final i in items) AgendaTile(item: i)],
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      children: [
+        GroupCard([for (final i in items) AgendaTile(item: i)]),
+      ],
     );
   }
 }
@@ -244,7 +246,7 @@ class _WeekList extends StatelessWidget {
     final monday = _mondayOf(day);
     final today = dateOnly(DateTime.now());
     return ListView(
-      padding: const EdgeInsets.fromLTRB(8, 0, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
         for (var i = 0; i < 7; i++)
           ...() {
@@ -256,7 +258,7 @@ class _WeekList extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 onTap: () => onOpenDay(d),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 14, 0, 4),
+                  padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
                   child: Row(
                     children: [
                       Text(
@@ -265,7 +267,6 @@ class _WeekList extends StatelessWidget {
                         ),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: isToday ? theme.colorScheme.primary : null,
-                          fontWeight: isToday ? FontWeight.w700 : null,
                         ),
                       ),
                       if (isToday) ...[
@@ -274,13 +275,20 @@ class _WeekList extends StatelessWidget {
                       ],
                       const Spacer(),
                       if (items.isEmpty)
-                        Text('Libre', style: theme.textTheme.bodySmall),
+                        Text(
+                          'Libre',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                     ],
                   ),
                 ),
               ),
-              for (final it in items) AgendaTile(item: it, dense: true),
-              const Divider(height: 8),
+              if (items.isNotEmpty)
+                GroupCard([
+                  for (final it in items) AgendaTile(item: it, dense: true),
+                ]),
             ];
           }(),
       ],
@@ -401,34 +409,45 @@ class _MonthView extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 0, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
-        Row(
-          children: [
-            for (final w in weekdayShort)
-              Expanded(
-                child: Center(
-                  child: Text(w, style: theme.textTheme.labelSmall),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        for (var r = 0; r < rows; r++)
-          SizedBox(
-            height: 48,
-            child: Row(
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 12, 6, 8),
+            child: Column(
               children: [
-                for (var c = 0; c < 7; c++)
-                  Expanded(
-                    child: cell(gridStart.add(Duration(days: r * 7 + c))),
+                Row(
+                  children: [
+                    for (final w in weekdayShort)
+                      Expanded(
+                        child: Center(
+                          child: Text(w, style: theme.textTheme.labelSmall),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                for (var r = 0; r < rows; r++)
+                  SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        for (var c = 0; c < 7; c++)
+                          Expanded(
+                            child: cell(
+                              gridStart.add(Duration(days: r * 7 + c)),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
               ],
             ),
           ),
-        const Divider(height: 24),
+        ),
         Padding(
-          padding: const EdgeInsets.only(left: 8, bottom: 4),
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
           child: Text(
             toBeginningOfSentenceCase(
               DateFormat("EEEE d 'de' MMMM", 'es').format(selected),
@@ -438,11 +457,16 @@ class _MonthView extends StatelessWidget {
         ),
         if (items.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text('Nada este día.', style: theme.textTheme.bodySmall),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              'Nada este día.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
           )
         else
-          for (final i in items) AgendaTile(item: i, dense: true),
+          GroupCard([for (final i in items) AgendaTile(item: i, dense: true)]),
       ],
     );
   }
@@ -512,31 +536,39 @@ class TasksView extends StatelessWidget {
       now: now,
       course: agenda.courseView(t.courseId)?.course,
     );
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    Widget count(int n) => Text(
+      '$n',
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: muted),
+    );
     List<Widget> group(String title, List<Task> tasks) => tasks.isEmpty
         ? const []
         : [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
-              child: SectionHeader('$title · ${tasks.length}'),
-            ),
-            for (final t in tasks) tile(t),
+            SectionHeader(title, trailing: count(tasks.length)),
+            GroupCard([for (final t in tasks) tile(t)]),
           ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 96),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
         ...group('Vencidas', overdue),
         ...group('Hoy', todayT),
         ...group('Esta semana', week),
         ...group('Más adelante', later),
         ...group('Sin fecha', noDate),
-        if (done.isNotEmpty)
-          ExpansionTile(
-            title: Text('Completadas · ${done.length}'),
-            shape: const Border(),
-            collapsedShape: const Border(),
-            children: [for (final t in done) tile(t)],
+        if (done.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ExpansionTile(
+              title: Text('Completadas · ${done.length}'),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              children: [for (final t in done) tile(t)],
+            ),
           ),
+        ],
       ],
     );
   }
