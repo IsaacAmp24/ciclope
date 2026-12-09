@@ -39,27 +39,24 @@ class StudyScreen extends ConsumerWidget {
     final byCourse = study.weekByCourse(now);
     final recent = study.sessions.take(8).toList();
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Estudio', style: theme.textTheme.headlineSmall),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Estudio'),
+        actions: [
+          IconButton(
+            tooltip: 'Buscar en apuntes y tarjetas',
+            icon: const Icon(Icons.search),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const StudySearchScreen(),
               ),
-              IconButton(
-                tooltip: 'Buscar en apuntes y tarjetas',
-                icon: const Icon(Icons.search),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const StudySearchScreen(),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 8),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
           const _RunningPomodoro(),
           _WeekCard(study: study, now: now),
           const SizedBox(height: 12),

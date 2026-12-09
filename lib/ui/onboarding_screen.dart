@@ -20,13 +20,13 @@ class OnboardingScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Spacer(),
-              CircleAvatar(
-                radius: 34,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(
-                  Icons.school_outlined,
-                  size: 36,
-                  color: theme.colorScheme.onPrimaryContainer,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset(
+                  'assets/icon/icon.png',
+                  width: 76,
+                  height: 76,
+                  semanticLabel: 'Ícono de CicloPE',
                 ),
               ),
               const SizedBox(height: 24),

@@ -9,6 +9,7 @@ import '../providers.dart';
 import 'backup_screen.dart';
 import 'common.dart';
 import 'reminders_screen.dart';
+import 'theme/theme_picker.dart';
 
 /// Perfil y reglas de la carrera. Si todavía no hay carrera, la crea junto
 /// con todos sus ciclos.
@@ -222,6 +223,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               },
             ),
             if (!_isNew) ...[
+              const SectionHeader('Apariencia'),
+              ThemePicker(careerId: _existing!.id),
               const SectionHeader('Avisos'),
               ListTile(
                 contentPadding: EdgeInsets.zero,

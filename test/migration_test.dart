@@ -11,11 +11,11 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  for (final from in [1, 2, 3]) {
-    test('la migración $from → 4 deja el esquema esperado', () async {
+  for (final from in [1, 2, 3, 4]) {
+    test('la migración $from → 5 deja el esquema esperado', () async {
       final schema = await verifier.schemaAt(from);
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 4);
+      await verifier.migrateAndValidate(db, 5);
       await db.close();
     });
   }
@@ -34,13 +34,14 @@ void main() {
     }
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
 
     final career = await db.watchCareer().first;
     expect(career!.studentName, 'Ana');
     expect(career.classReminderMinutes, 30);
     expect(career.eventReminderDays, '1,3');
     expect(career.notificationsEnabled, isFalse);
+    expect(career.theme, 'bosque');
     final grades = await db.watchAllGrades().first;
     expect(grades.single.score, 15.5);
     final courses = await db.watchAllCourses().first;
@@ -72,7 +73,7 @@ void main() {
     }
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
 
     final career = await db.watchCareer().first;
     expect(career!.notificationsEnabled, isTrue);
@@ -120,7 +121,7 @@ void main() {
     }
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, 5);
 
     final courses = await db.watchAllCourses().first;
     expect(courses, hasLength(3));

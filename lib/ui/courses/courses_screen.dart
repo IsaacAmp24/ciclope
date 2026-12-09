@@ -7,6 +7,7 @@ import '../../domain/academic_snapshot.dart';
 import '../../domain/course_style.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 import 'curriculum_screen.dart';
@@ -125,7 +126,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
                   child: _CycleHeader(view: selected!, snapshot: s),
                 ),
                 if (selected.courses.isEmpty)
@@ -137,7 +138,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                 else
                   for (final c in selected.courses)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                       child: CourseCard(course: c),
                     ),
               ],
@@ -164,27 +165,69 @@ class _CycleHeader extends ConsumerWidget {
         : cycle.isCurrent
         ? 'En curso'
         : 'Por venir';
-    return Card.filled(
-      margin: EdgeInsets.zero,
+    final p = Brand.of(context);
+    final text = theme.textTheme;
+    Widget stat(String value, String label) => Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(value, style: text.titleMedium?.copyWith(color: p.onHero)),
+        Text(label, style: text.bodySmall?.copyWith(color: p.onHeroMuted)),
+      ],
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: BorderRadius.circular(24),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 4, 12),
+        padding: const EdgeInsets.fromLTRB(18, 14, 4, 16),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('$state · $dates', style: theme.textTheme.bodySmall),
-                  const SizedBox(height: 4),
                   Text(
-                    '${view.courses.length} cursos · ${view.credits} créditos'
-                    ' · promedio ${fmtGrade(view.average)}',
-                    style: theme.textTheme.titleSmall,
+                    '$state · $dates',
+                    style: text.bodySmall?.copyWith(color: p.onHeroMuted),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              fmtGrade(view.average),
+                              style: w(text.displaySmall, 700).copyWith(
+                                color: p.onHero,
+                                letterSpacing: -1.2,
+                                height: 1,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Promedio del ciclo',
+                              style: text.bodySmall?.copyWith(
+                                color: p.onHeroMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      stat('${view.courses.length}', 'cursos'),
+                      const SizedBox(width: 18),
+                      stat('${view.credits}', 'créditos'),
+                    ],
                   ),
                 ],
               ),
             ),
             PopupMenuButton<String>(
+              iconColor: Brand.of(context).onHero,
               onSelected: (action) async {
                 switch (action) {
                   case 'edit':
@@ -310,15 +353,18 @@ class CourseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final muted = theme.colorScheme.onSurfaceVariant;
     final c = course.course;
     final color = courseColor(c.colorIndex);
     final grade = course.displayGrade;
     final subtitle = [
       if (c.teacher.isNotEmpty) c.teacher,
-      if (c.room.isNotEmpty) c.room,
-      '${c.credits} cr',
+      '${c.credits} créditos',
     ].join(' · ');
-    return Card.outlined(
+    final inProgress = c.status == CourseStatus.enCurso && course.hasFormula;
+    final evaluated = course.grades.evaluatedWeight;
+    return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -327,65 +373,71 @@ class CourseCard extends StatelessWidget {
             builder: (_) => CourseDetailScreen(courseId: c.id),
           ),
         ),
-        child: IntrinsicHeight(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 6, color: color),
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(courseIcon(c.iconKey), color: color, size: 22),
+              ),
+              const SizedBox(width: 14),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: color.withValues(alpha: 0.15),
-                        foregroundColor: color,
-                        child: Icon(courseIcon(c.iconKey), size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(c.name, style: theme.textTheme.titleSmall),
-                            Text(subtitle, style: theme.textTheme.bodySmall),
-                            if (c.status == CourseStatus.enCurso &&
-                                course.hasFormula) ...[
-                              const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: course.grades.evaluatedWeight / 100,
-                                  minHeight: 4,
-                                  color: color,
-                                  backgroundColor: color.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      c.name,
+                      style: text.titleSmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      inProgress || c.status == CourseStatus.enCurso
+                          ? subtitle
+                          : '${c.status.label} · ${c.credits} créditos',
+                      style: text.bodySmall?.copyWith(color: muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (inProgress) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: evaluated / 100,
+                                minHeight: 5,
+                                color: color,
+                                backgroundColor: color.withValues(alpha: 0.14),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${course.grades.evaluatedWeight.round()}% evaluado',
-                                style: theme.textTheme.labelSmall,
-                              ),
-                            ] else if (c.status != CourseStatus.enCurso)
-                              Text(
-                                c.status.label,
-                                style: theme.textTheme.labelSmall,
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        fmtGrade(grade),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: gradeColor(context, grade, course.rules),
-                          fontWeight: FontWeight.w600,
-                        ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${evaluated.round()}%',
+                            style: text.labelSmall?.copyWith(color: muted),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Text(
+                fmtGrade(grade),
+                style: w(text.headlineSmall, 700).copyWith(
+                  color: gradeColor(context, grade, course.rules),
+                  letterSpacing: -0.6,
                 ),
               ),
             ],

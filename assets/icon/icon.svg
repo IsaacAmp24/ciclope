@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#8E70EA"/><stop offset="1" stop-color="#5E40C4"/></linearGradient></defs>
+    <stop offset="0" stop-color="#3E5A43"/><stop offset="1" stop-color="#22362A"/></linearGradient></defs>
   <rect width="1024" height="1024" fill="url(#g)"/>
 
-  <g fill="#FFFFFF">
+  <g fill="#F4F6EE">
     <!-- Libro abierto, con una ranura en el lomo -->
     <path d="M500 616 C430 576 346 560 262 566 L262 750 C346 744 430 760 500 800 Z"/>
     <path d="M524 616 C594 576 678 560 762 566 L762 750 C678 744 594 760 524 800 Z"/>
@@ -15,6 +15,6 @@
     </g>
   </g>
   <!-- Borla -->
-  <path d="M512 340 L712 394 L712 486" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="712" cy="502" r="24" fill="#FFD166"/>
+  <path d="M512 340 L712 394 L712 486" fill="none" stroke="#F4F6EE" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="712" cy="502" r="24" fill="#C6DE6E"/>
 </svg>

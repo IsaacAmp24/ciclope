@@ -149,7 +149,7 @@ class TodayAgendaSections extends ConsumerWidget {
       children: [
         if (today.isNotEmpty) ...[
           const SectionHeader('Hoy también'),
-          for (final i in today) AgendaTile(item: i, dense: true),
+          _Group([for (final i in today) AgendaTile(item: i, dense: true)]),
         ],
         SectionHeader(
           'Tareas pendientes',
@@ -160,43 +160,72 @@ class TodayAgendaSections extends ConsumerWidget {
         if (tasks.isEmpty)
           Text('Nada vence esta semana. 🎉', style: theme.textTheme.bodySmall)
         else
-          for (final t in tasks.take(6))
-            TaskTile(
-              task: t,
-              now: now,
-              course: agenda.courseView(t.courseId)?.course,
-            ),
+          _Group([
+            for (final t in tasks.take(6))
+              TaskTile(
+                task: t,
+                now: now,
+                course: agenda.courseView(t.courseId)?.course,
+              ),
+          ]),
         if (exams.isNotEmpty) ...[
           const SectionHeader('Próximas evaluaciones'),
-          for (final e in exams)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: Icon(
-                eventIcon(e.kind),
-                color: agenda.courseView(e.courseId) == null
-                    ? null
-                    : courseColor(
-                        agenda.courseView(e.courseId)!.course.colorIndex,
-                      ),
-              ),
-              title: Text(e.title),
-              subtitle: Text(
-                [
-                  ?agenda.courseView(e.courseId)?.course.name,
-                  describeWhen(e.start, now, withTime: !e.allDay),
-                ].join(' · '),
-              ),
-              trailing: CountdownLabel(
-                days: dateOnly(e.start).difference(dateOnly(now)).inDays,
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => EventFormScreen(existing: e),
+          _Group([
+            for (final e in exams)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                leading: Icon(
+                  eventIcon(e.kind),
+                  color: agenda.courseView(e.courseId) == null
+                      ? null
+                      : courseColor(
+                          agenda.courseView(e.courseId)!.course.colorIndex,
+                        ),
+                ),
+                title: Text(e.title),
+                subtitle: Text(
+                  [
+                    ?agenda.courseView(e.courseId)?.course.name,
+                    describeWhen(e.start, now, withTime: !e.allDay),
+                  ].join(' · '),
+                ),
+                trailing: CountdownLabel(
+                  days: dateOnly(e.start).difference(dateOnly(now)).inDays,
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EventFormScreen(existing: e),
+                  ),
                 ),
               ),
-            ),
+          ]),
         ],
       ],
+    );
+  }
+}
+
+/// Una lista agrupada en una tarjeta, con separadores finos.
+class _Group extends StatelessWidget {
+  const _Group(this.children);
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          children: [
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0) const Divider(indent: 16, endIndent: 16),
+              c,
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

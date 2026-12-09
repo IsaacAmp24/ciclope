@@ -188,6 +188,16 @@ class $CareersTable extends Careers with TableInfo<$CareersTable, Career> {
     requiredDuringInsert: false,
     defaultValue: const Constant(7 * 60),
   );
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  @override
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+    'theme',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('bosque'),
+  );
   static const VerificationMeta _weeklyStudyGoalMinutesMeta =
       const VerificationMeta('weeklyStudyGoalMinutes');
   @override
@@ -240,6 +250,7 @@ class $CareersTable extends Careers with TableInfo<$CareersTable, Career> {
     eventReminderDays,
     taskReminderHours,
     dailySummaryMinute,
+    theme,
     weeklyStudyGoalMinutes,
     pomodoroMinutes,
     breakMinutes,
@@ -377,6 +388,12 @@ class $CareersTable extends Careers with TableInfo<$CareersTable, Career> {
         ),
       );
     }
+    if (data.containsKey('theme')) {
+      context.handle(
+        _themeMeta,
+        theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
+      );
+    }
     if (data.containsKey('weekly_study_goal_minutes')) {
       context.handle(
         _weeklyStudyGoalMinutesMeta,
@@ -473,6 +490,10 @@ class $CareersTable extends Careers with TableInfo<$CareersTable, Career> {
         DriftSqlType.int,
         data['${effectivePrefix}daily_summary_minute'],
       ),
+      theme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme'],
+      )!,
       weeklyStudyGoalMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}weekly_study_goal_minutes'],
@@ -520,6 +541,9 @@ class Career extends DataClass implements Insertable<Career> {
   /// Minuto del día (desde las 00:00) del resumen diario. Null = apagado.
   final int? dailySummaryMinute;
 
+  /// Tema de color elegido en Perfil (ver AppThemeKey). Esquema 5.
+  final String theme;
+
   /// Meta de estudio por semana, en minutos.
   final int weeklyStudyGoalMinutes;
   final int pomodoroMinutes;
@@ -540,6 +564,7 @@ class Career extends DataClass implements Insertable<Career> {
     required this.eventReminderDays,
     required this.taskReminderHours,
     this.dailySummaryMinute,
+    required this.theme,
     required this.weeklyStudyGoalMinutes,
     required this.pomodoroMinutes,
     required this.breakMinutes,
@@ -566,6 +591,7 @@ class Career extends DataClass implements Insertable<Career> {
     if (!nullToAbsent || dailySummaryMinute != null) {
       map['daily_summary_minute'] = Variable<int>(dailySummaryMinute);
     }
+    map['theme'] = Variable<String>(theme);
     map['weekly_study_goal_minutes'] = Variable<int>(weeklyStudyGoalMinutes);
     map['pomodoro_minutes'] = Variable<int>(pomodoroMinutes);
     map['break_minutes'] = Variable<int>(breakMinutes);
@@ -593,6 +619,7 @@ class Career extends DataClass implements Insertable<Career> {
       dailySummaryMinute: dailySummaryMinute == null && nullToAbsent
           ? const Value.absent()
           : Value(dailySummaryMinute),
+      theme: Value(theme),
       weeklyStudyGoalMinutes: Value(weeklyStudyGoalMinutes),
       pomodoroMinutes: Value(pomodoroMinutes),
       breakMinutes: Value(breakMinutes),
@@ -626,6 +653,7 @@ class Career extends DataClass implements Insertable<Career> {
       eventReminderDays: serializer.fromJson<String>(json['eventReminderDays']),
       taskReminderHours: serializer.fromJson<int>(json['taskReminderHours']),
       dailySummaryMinute: serializer.fromJson<int?>(json['dailySummaryMinute']),
+      theme: serializer.fromJson<String>(json['theme']),
       weeklyStudyGoalMinutes: serializer.fromJson<int>(
         json['weeklyStudyGoalMinutes'],
       ),
@@ -652,6 +680,7 @@ class Career extends DataClass implements Insertable<Career> {
       'eventReminderDays': serializer.toJson<String>(eventReminderDays),
       'taskReminderHours': serializer.toJson<int>(taskReminderHours),
       'dailySummaryMinute': serializer.toJson<int?>(dailySummaryMinute),
+      'theme': serializer.toJson<String>(theme),
       'weeklyStudyGoalMinutes': serializer.toJson<int>(weeklyStudyGoalMinutes),
       'pomodoroMinutes': serializer.toJson<int>(pomodoroMinutes),
       'breakMinutes': serializer.toJson<int>(breakMinutes),
@@ -674,6 +703,7 @@ class Career extends DataClass implements Insertable<Career> {
     String? eventReminderDays,
     int? taskReminderHours,
     Value<int?> dailySummaryMinute = const Value.absent(),
+    String? theme,
     int? weeklyStudyGoalMinutes,
     int? pomodoroMinutes,
     int? breakMinutes,
@@ -697,6 +727,7 @@ class Career extends DataClass implements Insertable<Career> {
     dailySummaryMinute: dailySummaryMinute.present
         ? dailySummaryMinute.value
         : this.dailySummaryMinute,
+    theme: theme ?? this.theme,
     weeklyStudyGoalMinutes:
         weeklyStudyGoalMinutes ?? this.weeklyStudyGoalMinutes,
     pomodoroMinutes: pomodoroMinutes ?? this.pomodoroMinutes,
@@ -745,6 +776,7 @@ class Career extends DataClass implements Insertable<Career> {
       dailySummaryMinute: data.dailySummaryMinute.present
           ? data.dailySummaryMinute.value
           : this.dailySummaryMinute,
+      theme: data.theme.present ? data.theme.value : this.theme,
       weeklyStudyGoalMinutes: data.weeklyStudyGoalMinutes.present
           ? data.weeklyStudyGoalMinutes.value
           : this.weeklyStudyGoalMinutes,
@@ -775,6 +807,7 @@ class Career extends DataClass implements Insertable<Career> {
           ..write('eventReminderDays: $eventReminderDays, ')
           ..write('taskReminderHours: $taskReminderHours, ')
           ..write('dailySummaryMinute: $dailySummaryMinute, ')
+          ..write('theme: $theme, ')
           ..write('weeklyStudyGoalMinutes: $weeklyStudyGoalMinutes, ')
           ..write('pomodoroMinutes: $pomodoroMinutes, ')
           ..write('breakMinutes: $breakMinutes')
@@ -799,6 +832,7 @@ class Career extends DataClass implements Insertable<Career> {
     eventReminderDays,
     taskReminderHours,
     dailySummaryMinute,
+    theme,
     weeklyStudyGoalMinutes,
     pomodoroMinutes,
     breakMinutes,
@@ -822,6 +856,7 @@ class Career extends DataClass implements Insertable<Career> {
           other.eventReminderDays == this.eventReminderDays &&
           other.taskReminderHours == this.taskReminderHours &&
           other.dailySummaryMinute == this.dailySummaryMinute &&
+          other.theme == this.theme &&
           other.weeklyStudyGoalMinutes == this.weeklyStudyGoalMinutes &&
           other.pomodoroMinutes == this.pomodoroMinutes &&
           other.breakMinutes == this.breakMinutes);
@@ -843,6 +878,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
   final Value<String> eventReminderDays;
   final Value<int> taskReminderHours;
   final Value<int?> dailySummaryMinute;
+  final Value<String> theme;
   final Value<int> weeklyStudyGoalMinutes;
   final Value<int> pomodoroMinutes;
   final Value<int> breakMinutes;
@@ -862,6 +898,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
     this.eventReminderDays = const Value.absent(),
     this.taskReminderHours = const Value.absent(),
     this.dailySummaryMinute = const Value.absent(),
+    this.theme = const Value.absent(),
     this.weeklyStudyGoalMinutes = const Value.absent(),
     this.pomodoroMinutes = const Value.absent(),
     this.breakMinutes = const Value.absent(),
@@ -882,6 +919,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
     this.eventReminderDays = const Value.absent(),
     this.taskReminderHours = const Value.absent(),
     this.dailySummaryMinute = const Value.absent(),
+    this.theme = const Value.absent(),
     this.weeklyStudyGoalMinutes = const Value.absent(),
     this.pomodoroMinutes = const Value.absent(),
     this.breakMinutes = const Value.absent(),
@@ -903,6 +941,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
     Expression<String>? eventReminderDays,
     Expression<int>? taskReminderHours,
     Expression<int>? dailySummaryMinute,
+    Expression<String>? theme,
     Expression<int>? weeklyStudyGoalMinutes,
     Expression<int>? pomodoroMinutes,
     Expression<int>? breakMinutes,
@@ -926,6 +965,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
       if (taskReminderHours != null) 'task_reminder_hours': taskReminderHours,
       if (dailySummaryMinute != null)
         'daily_summary_minute': dailySummaryMinute,
+      if (theme != null) 'theme': theme,
       if (weeklyStudyGoalMinutes != null)
         'weekly_study_goal_minutes': weeklyStudyGoalMinutes,
       if (pomodoroMinutes != null) 'pomodoro_minutes': pomodoroMinutes,
@@ -949,6 +989,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
     Value<String>? eventReminderDays,
     Value<int>? taskReminderHours,
     Value<int?>? dailySummaryMinute,
+    Value<String>? theme,
     Value<int>? weeklyStudyGoalMinutes,
     Value<int>? pomodoroMinutes,
     Value<int>? breakMinutes,
@@ -969,6 +1010,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
       eventReminderDays: eventReminderDays ?? this.eventReminderDays,
       taskReminderHours: taskReminderHours ?? this.taskReminderHours,
       dailySummaryMinute: dailySummaryMinute ?? this.dailySummaryMinute,
+      theme: theme ?? this.theme,
       weeklyStudyGoalMinutes:
           weeklyStudyGoalMinutes ?? this.weeklyStudyGoalMinutes,
       pomodoroMinutes: pomodoroMinutes ?? this.pomodoroMinutes,
@@ -1024,6 +1066,9 @@ class CareersCompanion extends UpdateCompanion<Career> {
     if (dailySummaryMinute.present) {
       map['daily_summary_minute'] = Variable<int>(dailySummaryMinute.value);
     }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
+    }
     if (weeklyStudyGoalMinutes.present) {
       map['weekly_study_goal_minutes'] = Variable<int>(
         weeklyStudyGoalMinutes.value,
@@ -1056,6 +1101,7 @@ class CareersCompanion extends UpdateCompanion<Career> {
           ..write('eventReminderDays: $eventReminderDays, ')
           ..write('taskReminderHours: $taskReminderHours, ')
           ..write('dailySummaryMinute: $dailySummaryMinute, ')
+          ..write('theme: $theme, ')
           ..write('weeklyStudyGoalMinutes: $weeklyStudyGoalMinutes, ')
           ..write('pomodoroMinutes: $pomodoroMinutes, ')
           ..write('breakMinutes: $breakMinutes')
@@ -7741,6 +7787,7 @@ typedef $$CareersTableCreateCompanionBuilder = CareersCompanion Function({
   Value<String> eventReminderDays,
   Value<int> taskReminderHours,
   Value<int?> dailySummaryMinute,
+  Value<String> theme,
   Value<int> weeklyStudyGoalMinutes,
   Value<int> pomodoroMinutes,
   Value<int> breakMinutes,
@@ -7761,6 +7808,7 @@ typedef $$CareersTableUpdateCompanionBuilder = CareersCompanion Function({
   Value<String> eventReminderDays,
   Value<int> taskReminderHours,
   Value<int?> dailySummaryMinute,
+  Value<String> theme,
   Value<int> weeklyStudyGoalMinutes,
   Value<int> pomodoroMinutes,
   Value<int> breakMinutes,
@@ -7871,6 +7919,11 @@ class $$CareersTableFilterComposer
 
   ColumnFilters<int> get dailySummaryMinute => $composableBuilder(
     column: $table.dailySummaryMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get theme => $composableBuilder(
+    column: $table.theme,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7999,6 +8052,11 @@ class $$CareersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get theme => $composableBuilder(
+    column: $table.theme,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get weeklyStudyGoalMinutes => $composableBuilder(
     column: $table.weeklyStudyGoalMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -8095,6 +8153,9 @@ class $$CareersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get theme =>
+      $composableBuilder(column: $table.theme, builder: (column) => column);
+
   GeneratedColumn<int> get weeklyStudyGoalMinutes => $composableBuilder(
     column: $table.weeklyStudyGoalMinutes,
     builder: (column) => column,
@@ -8179,6 +8240,7 @@ class $$CareersTableTableManager
                 Value<String> eventReminderDays = const Value.absent(),
                 Value<int> taskReminderHours = const Value.absent(),
                 Value<int?> dailySummaryMinute = const Value.absent(),
+                Value<String> theme = const Value.absent(),
                 Value<int> weeklyStudyGoalMinutes = const Value.absent(),
                 Value<int> pomodoroMinutes = const Value.absent(),
                 Value<int> breakMinutes = const Value.absent(),
@@ -8198,6 +8260,7 @@ class $$CareersTableTableManager
                 eventReminderDays: eventReminderDays,
                 taskReminderHours: taskReminderHours,
                 dailySummaryMinute: dailySummaryMinute,
+                theme: theme,
                 weeklyStudyGoalMinutes: weeklyStudyGoalMinutes,
                 pomodoroMinutes: pomodoroMinutes,
                 breakMinutes: breakMinutes,
@@ -8219,6 +8282,7 @@ class $$CareersTableTableManager
                 Value<String> eventReminderDays = const Value.absent(),
                 Value<int> taskReminderHours = const Value.absent(),
                 Value<int?> dailySummaryMinute = const Value.absent(),
+                Value<String> theme = const Value.absent(),
                 Value<int> weeklyStudyGoalMinutes = const Value.absent(),
                 Value<int> pomodoroMinutes = const Value.absent(),
                 Value<int> breakMinutes = const Value.absent(),
@@ -8238,6 +8302,7 @@ class $$CareersTableTableManager
                 eventReminderDays: eventReminderDays,
                 taskReminderHours: taskReminderHours,
                 dailySummaryMinute: dailySummaryMinute,
+                theme: theme,
                 weeklyStudyGoalMinutes: weeklyStudyGoalMinutes,
                 pomodoroMinutes: pomodoroMinutes,
                 breakMinutes: breakMinutes,

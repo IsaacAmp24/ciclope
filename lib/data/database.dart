@@ -49,6 +49,9 @@ class Careers extends Table {
   IntColumn get dailySummaryMinute =>
       integer().nullable().withDefault(const Constant(7 * 60))();
 
+  /// Tema de color elegido en Perfil (ver AppThemeKey). Esquema 5.
+  TextColumn get theme => text().withDefault(const Constant('bosque'))();
+
   // Estudio (fase 4).
   /// Meta de estudio por semana, en minutos.
   IntColumn get weeklyStudyGoalMinutes =>
@@ -375,7 +378,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'ciclope'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -408,6 +411,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(courses, courses.retakeOfId);
         await m.addColumn(courses, courses.minCredits);
         await m.createTable(coursePrerequisites);
+      }
+      if (from < 5) {
+        // Rediseño: tema de color.
+        await m.addColumn(careers, careers.theme);
       }
     },
     beforeOpen: (details) async {

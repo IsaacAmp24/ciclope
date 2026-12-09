@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'common.dart';
 import 'courses/course_detail_screen.dart';
 import 'profile_screen.dart';
 import 'study/today_study_card.dart';
+import 'theme/app_theme.dart';
 import 'today_agenda.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -31,141 +33,160 @@ class TodayScreen extends ConsumerWidget {
       if (week != null) 'Semana ${week.$1} de ${week.$2}',
     ].join(' · ');
     final attention = s.coursesNeedingAttention;
-    final inProgress = cycle?.courses.length ?? 0;
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Row(
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        _Hero(snapshot: s, dateLine: dateLine),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(dateLine, style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Hola, ${career.studentName}',
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                    Text(
-                      [career.careerName, ?cycle?.cycle.name].join(' · '),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton.filledTonal(
-                tooltip: 'Perfil y carrera',
-                icon: const Icon(Icons.person_outline),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ProfileScreen(),
+              const NowNextCard(),
+              if (attention.isNotEmpty) ...[
+                const SectionHeader('Necesitan atención'),
+                for (final c in attention) _RiskCard(course: c),
+              ],
+              const TodayAgendaSections(),
+              const TodayStudyCard(),
+              if (career.motto.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                Text(
+                  '“${career.motto}”',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontStyle: FontStyle.italic,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-              ),
+              ],
             ],
           ),
-          const SizedBox(height: 16),
-          const NowNextCard(),
-          if (attention.isNotEmpty) ...[
-            const SectionHeader('Necesitan atención'),
-            for (final c in attention) _RiskCard(course: c),
-          ],
-          const TodayAgendaSections(),
-          const TodayStudyCard(),
-          const SectionHeader('Tu carrera'),
-          _ProgressCard(snapshot: s),
-          const SizedBox(height: 12),
-          MetricRow(
-            children: [
-              MetricTile(
-                icon: Icons.trending_up,
-                label: 'Promedio del ciclo',
-                value: fmtGrade(cycle?.average),
-                footnote: inProgress == 0
-                    ? 'sin cursos este ciclo'
-                    : 'con las notas de hoy',
-                valueColor: gradeColor(context, cycle?.average, s.rules),
-              ),
-              MetricTile(
-                icon: Icons.workspace_premium_outlined,
-                label: 'Promedio acumulado',
-                value: fmtGrade(s.careerAverage),
-                footnote: 'ponderado por créditos',
-              ),
-            ],
-          ),
-          if (career.motto.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Text(
-              '“${career.motto}”',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.snapshot});
+/// Cabecera de color: saludo, promedios y avance de la carrera.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.snapshot, required this.dateLine});
   final AcademicSnapshot snapshot;
+  final String dateLine;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final p = Brand.of(context);
+    final text = Theme.of(context).textTheme;
     final s = snapshot;
-    final on = theme.colorScheme.onPrimaryContainer;
-    final graduation = s.career?.expectedGraduation;
-    return Card(
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    final career = s.career!;
+    final cycle = s.currentCycle;
+    final graduation = career.expectedGraduation;
+    final top = MediaQuery.paddingOf(context).top;
+    final light =
+        ThemeData.estimateBrightnessForColor(p.hero) == Brightness.dark;
+
+    Widget tile(String value, String label) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: p.heroTile,
+          borderRadius: BorderRadius.circular(18),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Mi camino a la graduación',
-              style: theme.textTheme.titleSmall?.copyWith(color: on),
+              value,
+              style: w(
+                text.headlineLarge,
+                700,
+              ).copyWith(color: p.onHero, letterSpacing: -1, height: 1.05),
             ),
-            const SizedBox(height: 6),
-            Text(
-              '${(s.progress * 100).round()}%',
-              style: theme.textTheme.displaySmall?.copyWith(
-                color: on,
-                fontWeight: FontWeight.w600,
-              ),
+            const SizedBox(height: 2),
+            Text(label, style: text.bodySmall?.copyWith(color: p.onHeroMuted)),
+          ],
+        ),
+      ),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: light ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(20, top + 16, 20, 20),
+        decoration: BoxDecoration(
+          color: p.hero,
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(28),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        dateLine,
+                        style: text.bodySmall?.copyWith(color: p.onHeroMuted),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Hola, ${career.studentName}',
+                        style: text.headlineMedium?.copyWith(color: p.onHero),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton.filled(
+                  tooltip: 'Perfil y carrera',
+                  style: IconButton.styleFrom(
+                    backgroundColor: p.heroTile,
+                    foregroundColor: p.onHero,
+                  ),
+                  icon: const Icon(Icons.person_outline),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileScreen(),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
+            Row(
+              spacing: 10,
+              children: [
+                tile(
+                  fmtGrade(cycle?.average),
+                  cycle == null ? 'Sin ciclo actual' : 'Promedio del ciclo',
+                ),
+                tile(fmtGrade(s.careerAverage), 'Promedio de la carrera'),
+              ],
+            ),
+            const SizedBox(height: 16),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
                 value: s.progress,
-                minHeight: 10,
-                backgroundColor: on.withValues(alpha: 0.15),
+                minHeight: 6,
+                color: p.accent,
+                backgroundColor: p.heroTile,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              '${s.approvedCredits} de ${s.totalCredits} créditos aprobados'
-              ' · ${s.closedCycles} de ${s.cycles.length} ciclos cerrados',
-              style: theme.textTheme.bodySmall?.copyWith(color: on),
+              [
+                '${s.approvedCredits} de ${s.totalCredits} créditos aprobados',
+                if (graduation != null)
+                  'egreso ${DateFormat('MMM yyyy', 'es').format(graduation)}',
+              ].join(' · '),
+              style: text.bodySmall?.copyWith(color: p.onHeroMuted),
             ),
-            if (graduation != null)
-              Text(
-                'Graduación estimada: ${DateFormat('MMMM yyyy', 'es').format(graduation)}',
-                style: theme.textTheme.bodySmall?.copyWith(color: on),
-              ),
           ],
         ),
       ),

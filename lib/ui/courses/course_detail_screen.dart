@@ -9,6 +9,7 @@ import '../../domain/course_style.dart';
 import '../../domain/grade_calculator.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 import '../agenda/course_agenda_section.dart';
 import '../study/course_study_section.dart';
 import 'course_curriculum_section.dart';
@@ -31,8 +32,6 @@ class CourseDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(c.name),
-        backgroundColor: color.withValues(alpha: 0.14),
         actions: [
           IconButton(
             tooltip: 'Editar curso',
@@ -76,10 +75,10 @@ class CourseDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
-          _InfoCard(course: c, color: color),
-          const SizedBox(height: 12),
+          _Header(course: c, color: color),
+          const SizedBox(height: 20),
           if (view.hasFormula) ...[
-            _SummaryCard(view: view),
+            _SummaryCard(view: view, color: color),
             if (view.grades.hasPending) ...[
               const SizedBox(height: 12),
               _Simulator(view: view),
@@ -123,138 +122,193 @@ class CourseDetailScreen extends ConsumerWidget {
   }
 }
 
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.course, required this.color});
+class _Header extends StatelessWidget {
+  const _Header({required this.course, required this.color});
   final Course course;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final rows = <(IconData, String)>[
-      if (course.teacher.isNotEmpty) (Icons.person_outline, course.teacher),
-      if (course.teacherEmail.isNotEmpty)
-        (Icons.mail_outline, course.teacherEmail),
-      if (course.room.isNotEmpty) (Icons.place_outlined, course.room),
-      (
-        Icons.school_outlined,
-        '${course.credits} créditos · ${course.status.label}'
-            '${course.code.isEmpty ? '' : ' · ${course.code}'}',
-      ),
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final meta = [
+      if (course.room.isNotEmpty) course.room,
+      '${course.credits} créditos',
+      course.status.label,
+      if (course.code.isNotEmpty) course.code,
+    ].join(' · ');
+    final people = [
+      if (course.teacher.isNotEmpty) course.teacher,
+      if (course.teacherEmail.isNotEmpty) course.teacherEmail,
     ];
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: color,
-              foregroundColor: Colors.white,
-              child: Icon(courseIcon(course.iconKey)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (icon, text) in rows)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        children: [
-                          Icon(
-                            icon,
-                            size: 16,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              text,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Icon(courseIcon(course.iconKey), color: color, size: 26),
         ),
-      ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(course.name, style: theme.textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              for (final line in people)
+                Text(
+                  line,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                ),
+              Text(
+                meta,
+                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.view});
+  const _SummaryCard({required this.view, required this.color});
   final CourseView view;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final muted = theme.colorScheme.onSurfaceVariant;
     final g = view.grades;
     final rules = view.rules;
     final finalGrade = view.finalGrade;
+    final good = goodColor(context);
+    final bad = theme.colorScheme.error;
 
+    Widget big(String value, Color? valueColor, String label) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: w(
+            text.displaySmall,
+            700,
+          ).copyWith(color: valueColor, letterSpacing: -1.2, height: 1),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: text.bodySmall?.copyWith(color: muted)),
+      ],
+    );
+    Widget stat(String label, String value, Color? valueColor) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: text.bodySmall?.copyWith(color: muted)),
+          const SizedBox(width: 10),
+          Text(value, style: text.titleSmall?.copyWith(color: valueColor)),
+        ],
+      ),
+    );
+
+    final Widget body;
     if (finalGrade != null) {
       final passed = rules.passes(finalGrade);
-      return MetricRow(
+      final tone = passed ? good : bad;
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          MetricTile(
-            label: 'Promedio final',
-            value: fmtGrade(finalGrade),
-            valueColor: gradeColor(context, finalGrade, rules),
-            footnote: rules.roundFinal
-                ? 'Redondeado: ${rules.displayFinal(finalGrade).toStringAsFixed(0)}'
-                : null,
+          Expanded(
+            child: big(
+              fmtGrade(finalGrade),
+              gradeColor(context, finalGrade, rules),
+              rules.roundFinal
+                  ? 'Promedio final · redondeado '
+                        '${rules.displayFinal(finalGrade).toStringAsFixed(0)}'
+                  : 'Promedio final',
+            ),
           ),
-          MetricTile(
-            label: 'Resultado',
-            value: passed ? 'Aprobado' : 'Desaprobado',
-            valueColor: passed
-                ? const Color(0xFF2E9E78)
-                : Theme.of(context).colorScheme.error,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: tone.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              passed ? 'Aprobado' : 'Desaprobado',
+              style: text.labelLarge?.copyWith(color: tone),
+            ),
+          ),
+        ],
+      );
+    } else {
+      final need = view.toPass;
+      final (needValue, needColor) = switch (need) {
+        AlreadyReached() => ('Asegurado', good),
+        NotReachable() => ('No llega', bad),
+        NeedScore(:final score) => (
+          score.toStringAsFixed(1),
+          score > 15 ? bad : null,
+        ),
+      };
+      final evaluated = g.evaluatedWeight;
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: big(
+                  fmtGrade(g.currentAverage),
+                  gradeColor(context, g.currentAverage, rules),
+                  'Promedio actual',
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  stat('Para aprobar', needValue, needColor),
+                  stat('Máximo posible', fmtGrade(g.maxPossible), null),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: evaluated / 100,
+                    minHeight: 6,
+                    color: color,
+                    backgroundColor: color.withValues(alpha: 0.14),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${evaluated.round()}% evaluado',
+                style: text.labelSmall?.copyWith(color: muted),
+              ),
+            ],
           ),
         ],
       );
     }
-
-    final need = view.toPass;
-    final needValue = switch (need) {
-      AlreadyReached() => 'Asegurado',
-      NotReachable() => 'No llega',
-      NeedScore(:final score) => score.toStringAsFixed(1),
-    };
-    final needColor = switch (need) {
-      AlreadyReached() => const Color(0xFF2E9E78),
-      NotReachable() => Theme.of(context).colorScheme.error,
-      NeedScore(:final score) =>
-        score > 15 ? Theme.of(context).colorScheme.error : null,
-    };
-    return MetricRow(
-      children: [
-        MetricTile(
-          label: 'Promedio actual',
-          value: fmtGrade(g.currentAverage),
-          valueColor: gradeColor(context, g.currentAverage, rules),
-          footnote: '${g.evaluatedWeight.round()}% evaluado',
-        ),
-        MetricTile(
-          label: 'Para aprobar',
-          value: needValue,
-          valueColor: needColor,
-          footnote: 'en lo que falta',
-        ),
-        MetricTile(
-          label: 'Máximo posible',
-          value: fmtGrade(g.maxPossible),
-          footnote: 'con 20 en todo',
-        ),
-      ],
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(padding: const EdgeInsets.all(18), child: body),
     );
   }
 }
@@ -462,10 +516,9 @@ class _GradeSlot extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 56),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: filled ? color.withValues(alpha: 0.14) : null,
-            border: Border.all(
-              color: filled ? color : theme.colorScheme.outlineVariant,
-            ),
+            color: filled
+                ? color.withValues(alpha: 0.14)
+                : theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(

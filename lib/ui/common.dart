@@ -17,9 +17,15 @@ Color gradeColor(BuildContext context, double? grade, GradeRules rules) {
   final scheme = Theme.of(context).colorScheme;
   if (grade == null) return scheme.onSurfaceVariant;
   if (!rules.passes(grade)) return scheme.error;
-  if (grade >= 16) return const Color(0xFF2E9E78);
+  if (grade >= 16) return goodColor(context);
   return scheme.onSurface;
 }
+
+/// Verde de "va bien", legible en claro y en oscuro con cualquier tema.
+Color goodColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFF6FCF97)
+    : const Color(0xFF23845A);
 
 /// Texto corto para "¿cuánto necesito para aprobar?".
 String neededText(Needed need) => switch (need) {
