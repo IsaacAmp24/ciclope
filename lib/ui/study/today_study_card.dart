@@ -57,7 +57,7 @@ class TodayStudyCard extends ConsumerWidget {
                     if (toReview > 0)
                       '$toReview ${toReview == 1 ? 'tarjeta' : 'tarjetas'} para hoy',
                     if (next != null)
-                      'Próximo: ${next.event.title} de ${next.course.course.name}',
+                      'Próximo: ${withCourse(next.event.title, next.course.course.name)}',
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),

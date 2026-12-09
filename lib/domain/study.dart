@@ -262,6 +262,17 @@ String fmtMinutes(int minutes) {
   return m == 0 ? '$h h' : '$h h $m min';
 }
 
+/// "Exposición del proyecto de Marketing digital", pero solo "Examen final
+/// de Finanzas" si el título ya nombra el curso (Finanzas II).
+String withCourse(String title, String course) {
+  final t = _fold(title);
+  final named = _fold(course)
+      .split(RegExp(r'[^a-z0-9]+'))
+      .where((w) => w.length > 3)
+      .any((w) => RegExp('\\b$w\\b').hasMatch(t));
+  return named ? title : '$title de $course';
+}
+
 /// Minúsculas y sin tildes, para buscar "estadistica" y encontrar "Estadística".
 String _fold(String s) {
   const from = 'áéíóúüñÁÉÍÓÚÜÑ';

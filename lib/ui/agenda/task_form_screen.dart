@@ -143,7 +143,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               },
             ),
             const SectionHeader('Prioridad'),
+            // Sin la palomita, como los demás selectores: el relleno ya marca
+            // la opción y así "Pendiente" entra en pantallas angostas.
             SegmentedButton<TaskPriority>(
+              showSelectedIcon: false,
               segments: [
                 for (final p in TaskPriority.values)
                   ButtonSegment(value: p, label: Text(p.label)),
@@ -153,9 +156,13 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
             ),
             const SectionHeader('Estado'),
             SegmentedButton<TaskStatus>(
+              showSelectedIcon: false,
               segments: [
                 for (final s in TaskStatus.values)
-                  ButtonSegment(value: s, label: Text(s.label)),
+                  ButtonSegment(
+                    value: s,
+                    label: Text(s.label, maxLines: 1, softWrap: false),
+                  ),
               ],
               selected: {_status},
               onSelectionChanged: (v) => setState(() => _status = v.first),

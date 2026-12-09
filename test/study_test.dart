@@ -330,4 +330,25 @@ void main() {
     expect(fmtMinutes(60), '1 h');
     expect(fmtMinutes(80), '1 h 20 min');
   });
+
+  test('withCourse no repite el curso si el título ya lo nombra', () {
+    expect(
+      withCourse('Examen final de Estadística', 'Estadística inferencial'),
+      'Examen final de Estadística',
+    );
+    expect(
+      withCourse('Examen final de Finanzas', 'Finanzas II'),
+      'Examen final de Finanzas',
+    );
+    expect(
+      withCourse('Examen de estadistica', 'Estadística inferencial'),
+      'Examen de estadistica',
+    );
+    expect(
+      withCourse('Exposición del proyecto', 'Marketing digital'),
+      'Exposición del proyecto de Marketing digital',
+    );
+    // Si el título no nombra el curso, se agrega.
+    expect(withCourse('Parcial 1', 'Inglés V'), 'Parcial 1 de Inglés V');
+  });
 }
