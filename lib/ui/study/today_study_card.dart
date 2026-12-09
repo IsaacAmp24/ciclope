@@ -27,11 +27,20 @@ class TodayStudyCard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Estudio'),
+        // Pomodoro como atajo en el encabezado, igual que en la ficha del curso.
+        SectionHeader(
+          'Estudio',
+          trailing: TextButton.icon(
+            icon: const Icon(Icons.timer_outlined, size: 18),
+            label: const Text('Pomodoro'),
+            onPressed: () =>
+                openPomodoro(context, courseId: next?.course.course.id),
+          ),
+        ),
         Card.outlined(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            padding: EdgeInsets.fromLTRB(16, 14, 12, toReview > 0 ? 4 : 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -52,7 +61,7 @@ class TodayStudyCard extends ConsumerWidget {
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
@@ -60,24 +69,14 @@ class TodayStudyCard extends ConsumerWidget {
                     minHeight: 6,
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (toReview > 0)
-                      TextButton(
-                        onPressed: () => openReview(context),
-                        child: const Text('Repasar'),
-                      ),
-                    FilledButton.tonalIcon(
-                      icon: const Icon(Icons.timer_outlined, size: 18),
-                      label: const Text('Pomodoro'),
-                      onPressed: () => openPomodoro(
-                        context,
-                        courseId: next?.course.course.id,
-                      ),
+                if (toReview > 0)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => openReview(context),
+                      child: const Text('Repasar'),
                     ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ),
