@@ -76,7 +76,7 @@ class _CourseFormScreenState extends ConsumerState<CourseFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(e == null ? 'Nuevo curso' : 'Editar curso'),
-        actions: [TextButton(onPressed: _save, child: const Text('Guardar'))],
+        actions: [SaveAction(onPressed: _save)],
       ),
       body: Form(
         key: _form,

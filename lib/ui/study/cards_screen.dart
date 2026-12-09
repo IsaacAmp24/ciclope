@@ -5,6 +5,8 @@ import '../../data/database.dart';
 import '../../domain/agenda.dart' show dateOnly;
 import '../../domain/spaced_repetition.dart';
 import '../../providers.dart';
+import '../common.dart';
+import '../theme/app_theme.dart';
 import 'card_sheet.dart';
 import 'review_screen.dart';
 
@@ -69,10 +71,14 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [
-          Card.filled(
+          Card(
             margin: EdgeInsets.zero,
             child: ListTile(
-              leading: const Icon(Icons.style_outlined),
+              contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+              leading: IconTile(
+                icon: Icons.style_outlined,
+                color: theme.colorScheme.primary,
+              ),
               title: Text(
                 all.isEmpty
                     ? 'Sin tarjetas todavía'
@@ -111,7 +117,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
               onChanged: (v) => setState(() => _query = v),
             ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           if (all.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 24),
@@ -126,7 +132,8 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
                 ),
               ),
             ),
-          for (final c in cards) _CardTile(card: c, now: now),
+          if (cards.isNotEmpty)
+            GroupCard([for (final c in cards) _CardTile(card: c, now: now)]),
         ],
       ),
     );
@@ -158,12 +165,12 @@ class _CardTile extends StatelessWidget {
           : 'En $d días';
     }
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       title: Text(card.front, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(card.back, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
         when,
-        style: theme.textTheme.labelMedium?.copyWith(
+        style: w(theme.textTheme.labelMedium, 600).copyWith(
           color: urgent
               ? theme.colorScheme.primary
               : theme.colorScheme.onSurfaceVariant,

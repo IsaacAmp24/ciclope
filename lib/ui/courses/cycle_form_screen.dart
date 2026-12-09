@@ -67,7 +67,7 @@ class _CycleFormScreenState extends ConsumerState<CycleFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.existing == null ? 'Nuevo ciclo' : 'Editar ciclo'),
-        actions: [TextButton(onPressed: _save, child: const Text('Guardar'))],
+        actions: [SaveAction(onPressed: _save)],
       ),
       body: Form(
         key: _form,

@@ -102,7 +102,7 @@ class StudyScreen extends ConsumerWidget {
               subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
-              leading: _IconTile(
+              leading: IconTile(
                 icon: Icons.style_outlined,
                 color: theme.colorScheme.primary,
               ),
@@ -475,7 +475,7 @@ class _PriorityTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                _IconTile(icon: eventIcon(p.event.kind), color: color),
+                IconTile(icon: eventIcon(p.event.kind), color: color),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -591,7 +591,7 @@ class _HabitRow extends ConsumerWidget {
             onTap: () => showHabitSheet(context, existing: h),
             child: Row(
               children: [
-                _IconTile(
+                IconTile(
                   icon: habitIcon(h.iconKey),
                   color: theme.colorScheme.primary,
                   size: 32,
@@ -709,7 +709,7 @@ class _SessionTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       contentPadding: const EdgeInsets.fromLTRB(14, 2, 16, 2),
-      leading: _IconTile(
+      leading: IconTile(
         icon: session.isPomodoro
             ? Icons.timer_outlined
             : Icons.edit_calendar_outlined,
@@ -744,20 +744,3 @@ class _SessionTile extends StatelessWidget {
 }
 
 /// Ícono en un recuadro suave del mismo color.
-class _IconTile extends StatelessWidget {
-  const _IconTile({required this.icon, required this.color, this.size = 38});
-  final IconData icon;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(size * 0.32),
-    ),
-    child: Icon(icon, size: size / 2, color: color),
-  );
-}

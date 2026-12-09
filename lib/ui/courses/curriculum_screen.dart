@@ -6,6 +6,7 @@ import '../../domain/academic_snapshot.dart';
 import '../../domain/curriculum.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 import 'course_detail_screen.dart';
 import 'history_screen.dart';
 import 'subject_style.dart';
@@ -174,10 +175,10 @@ class _Outlook extends StatelessWidget {
       child: Text(text, style: theme.textTheme.titleSmall),
     );
 
-    return Card.outlined(
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -270,13 +271,13 @@ class _CycleCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cv = cycle;
     final rules = curriculum.snapshot.rules;
-    return Card.outlined(
-      margin: const EdgeInsets.only(top: 8),
+    return Card(
+      margin: const EdgeInsets.only(top: 10),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         initiallyExpanded: cv.cycle.isCurrent,
         shape: const Border(),
-        title: Text(cv.cycle.name),
+        title: Text(cv.cycle.name, style: w(theme.textTheme.bodyLarge, 700)),
         subtitle: Text(
           '${cv.courses.length} cursos · ${cv.credits} cr'
           '${cv.average == null ? '' : ' · promedio ${fmtGrade(cv.average)}'}',

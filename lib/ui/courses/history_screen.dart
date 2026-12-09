@@ -7,6 +7,7 @@ import '../../data/database.dart';
 import '../../domain/history.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 import 'curriculum_screen.dart' show openCourse;
 import 'history_chart.dart';
 import 'history_text.dart';
@@ -66,43 +67,22 @@ class HistoryScreen extends ConsumerWidget {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
-                MetricRow(
-                  children: [
-                    MetricTile(
-                      label: 'Promedio acumulado',
-                      value: fmtGrade(s.careerAverage),
-                      footnote: change == null
-                          ? null
-                          : change.abs() < 0.05
-                          ? 'Igual que el ciclo anterior'
-                          : '${change > 0 ? '+' : '−'}${change.abs().toStringAsFixed(1)} el último ciclo',
-                    ),
-                    MetricTile(
-                      label: 'Créditos aprobados',
-                      value: '${s.approvedCredits}',
-                      footnote: s.totalCredits == 0
-                          ? null
-                          : 'de ${s.totalCredits}',
-                    ),
-                    MetricTile(
-                      label: 'Cursos aprobados',
-                      value: '${h.approvedCourses}',
-                      footnote: h.failedCourses == 0
-                          ? 'Sin desaprobados'
-                          : h.failedCourses == 1
-                          ? '1 desaprobado'
-                          : '${h.failedCourses} desaprobados',
-                    ),
-                  ],
+                _HistoryHero(
+                  average: s.careerAverage,
+                  change: change,
+                  approvedCredits: s.approvedCredits,
+                  totalCredits: s.totalCredits,
+                  approvedCourses: h.approvedCourses,
+                  failedCourses: h.failedCourses,
                 ),
                 if (best != null ||
                     retaken.isNotEmpty ||
                     h.withdrawnCourses > 0)
                   Padding(
-                    padding: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 6,
+                      spacing: 8,
                       children: [
                         if (best != null)
                           _Fact(
@@ -128,10 +108,10 @@ class HistoryScreen extends ConsumerWidget {
                   ),
                 if (h.records.length >= 2) ...[
                   const SectionHeader('Promedio por ciclo'),
-                  Card.outlined(
+                  Card(
                     margin: EdgeInsets.zero,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
                       child: HistoryChart(
                         records: h.records,
                         passing: s.rules.passingGrade,
@@ -157,6 +137,124 @@ class HistoryScreen extends ConsumerWidget {
   }
 }
 
+/// El acumulado en grande, en el color del tema, con créditos y cursos.
+class _HistoryHero extends StatelessWidget {
+  const _HistoryHero({
+    required this.average,
+    required this.change,
+    required this.approvedCredits,
+    required this.totalCredits,
+    required this.approvedCourses,
+    required this.failedCourses,
+  });
+
+  final double? average;
+  final double? change;
+  final int approvedCredits;
+  final int totalCredits;
+  final int approvedCourses;
+  final int failedCourses;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Brand.of(context);
+    final text = Theme.of(context).textTheme;
+    final delta = change;
+    Widget tile(String value, String label) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: p.heroTile,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: w(
+                text.titleLarge,
+                700,
+              ).copyWith(color: p.onHero, letterSpacing: -0.4),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: text.bodySmall?.copyWith(color: p.onHeroMuted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: p.hero,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                fmtGrade(average),
+                style: w(
+                  text.displaySmall,
+                  700,
+                ).copyWith(color: p.onHero, letterSpacing: -1.2, height: 1),
+              ),
+              const Spacer(),
+              if (delta != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: p.heroTile,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    delta.abs() < 0.05
+                        ? 'Igual que antes'
+                        : '${delta > 0 ? '▲' : '▼'} ${delta.abs().toStringAsFixed(1)} el último ciclo',
+                    style: w(text.labelMedium, 600).copyWith(color: p.onHero),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Promedio acumulado',
+            style: text.bodySmall?.copyWith(color: p.onHeroMuted),
+          ),
+          const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                tile(
+                  '$approvedCredits',
+                  totalCredits == 0 ? 'Créditos' : 'Créditos de $totalCredits',
+                ),
+                tile('$approvedCourses', 'Aprobados'),
+                tile('$failedCourses', 'Desaprobados'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Fact extends StatelessWidget {
   const _Fact({required this.icon, required this.text});
   final IconData icon;
@@ -170,7 +268,14 @@ class _Fact extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: theme.colorScheme.primary),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -192,14 +297,14 @@ class _CycleRecordCard extends StatelessWidget {
         ? null
         : '${month.format(cy.startDate!)}'
               '${cy.endDate == null ? '' : ' – ${month.format(cy.endDate!)}'}';
-    return Card.outlined(
-      margin: const EdgeInsets.only(bottom: 8),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -209,7 +314,7 @@ class _CycleRecordCard extends StatelessWidget {
                     children: [
                       Text(
                         r.isCurrent ? '${cy.name} · en curso' : cy.name,
-                        style: theme.textTheme.titleMedium,
+                        style: w(theme.textTheme.titleMedium, 700),
                       ),
                       Text(
                         [
@@ -218,7 +323,9 @@ class _CycleRecordCard extends StatelessWidget {
                               ? '${r.creditsTaken} cr matriculados'
                               : '${r.creditsApproved} de ${r.creditsTaken} cr aprobados',
                         ].join(' · '),
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -228,9 +335,10 @@ class _CycleRecordCard extends StatelessWidget {
                   children: [
                     Text(
                       fmtGrade(r.average),
-                      style: theme.textTheme.titleLarge?.copyWith(
+                      style: w(theme.textTheme.headlineSmall, 700).copyWith(
                         color: gradeColor(context, r.average, rules),
-                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                        height: 1.1,
                       ),
                     ),
                     Text(
@@ -271,13 +379,14 @@ class _CycleRecordCard extends StatelessWidget {
                         ? c.displayGrade
                         : c.finalGrade,
                   ),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: gradeColor(context, c.displayGrade, rules),
-                  ),
+                  style: w(
+                    theme.textTheme.bodyLarge,
+                    700,
+                  ).copyWith(color: gradeColor(context, c.displayGrade, rules)),
                 ),
                 onTap: () => openCourse(context, c.course.id),
               ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
         ],
       ),
     );

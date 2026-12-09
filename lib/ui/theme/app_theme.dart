@@ -415,6 +415,8 @@ ThemeData buildTheme(AppThemeKey key, Brightness brightness) {
       backgroundColor: p.card,
       selectedColor: p.action,
       checkmarkColor: p.onAction,
+      // El relleno ya marca la opción; el ✓ tapaba el ícono del curso.
+      showCheckmark: false,
       labelStyle: text.labelLarge?.copyWith(color: p.ink),
       secondaryLabelStyle: text.labelLarge?.copyWith(color: p.onAction),
     ),
@@ -456,7 +458,14 @@ ThemeData buildTheme(AppThemeKey key, Brightness brightness) {
       linearTrackColor: p.line,
       circularTrackColor: Colors.transparent,
     ),
-    listTileTheme: ListTileThemeData(iconColor: p.muted),
+    listTileTheme: ListTileThemeData(
+      iconColor: p.muted,
+      titleTextStyle: w(
+        text.bodyLarge,
+        600,
+      ).copyWith(fontSize: 15, color: p.ink),
+      subtitleTextStyle: text.bodySmall?.copyWith(color: p.muted),
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: p.bg,
       surfaceTintColor: Colors.transparent,

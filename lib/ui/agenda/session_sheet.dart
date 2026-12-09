@@ -219,8 +219,16 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
                       if (context.mounted) Navigator.pop(context);
                     },
                   ),
-                const Spacer(),
-                FilledButton(onPressed: _save, child: const Text('Guardar')),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _save,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    child: const Text('Guardar'),
+                  ),
+                ),
               ],
             ),
           ],

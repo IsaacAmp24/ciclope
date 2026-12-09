@@ -101,7 +101,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                 if (context.mounted) Navigator.of(context).pop();
               },
             ),
-          TextButton(onPressed: _save, child: const Text('Guardar')),
+          SaveAction(onPressed: _save),
         ],
       ),
       body: Form(

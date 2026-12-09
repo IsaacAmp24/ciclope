@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database.dart';
 import '../../domain/agenda.dart';
+import '../../domain/course_style.dart';
 import '../common.dart';
 import '../../providers.dart';
 import '../reminders_screen.dart';
@@ -585,18 +586,21 @@ Future<void> showAddSheet(
   void push(Widget w) => nav.push(MaterialPageRoute<void>(builder: (_) => w));
   final options = [
     (
+      courseColors[1],
       Icons.event_outlined,
       'Evento',
       'Examen, exposición, reunión, entrega…',
       () => push(EventFormScreen(initialDay: day, initialCourseId: courseId)),
     ),
     (
+      courseColors[3],
       Icons.assignment_outlined,
       'Tarea',
       'Algo que tienes que hacer y entregar',
       () => push(TaskFormScreen(initialDay: day, initialCourseId: courseId)),
     ),
     (
+      courseColors[2],
       Icons.auto_stories_outlined,
       'Sesión de estudio',
       'Bloque para repasar un curso',
@@ -609,6 +613,7 @@ Future<void> showAddSheet(
       ),
     ),
     (
+      courseColors[0],
       Icons.school_outlined,
       'Clase del horario',
       'Se repite cada semana durante el ciclo',
@@ -620,20 +625,26 @@ Future<void> showAddSheet(
     context: context,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (icon, title, subtitle, action) in options)
-            ListTile(
-              leading: Icon(icon),
-              title: Text(title),
-              subtitle: Text(subtitle),
-              onTap: () {
-                Navigator.pop(sheet);
-                action();
-              },
-            ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GroupCard([
+              for (final (color, icon, title, subtitle, action) in options)
+                ListTile(
+                  leading: IconTile(icon: icon, color: color),
+                  title: Text(title),
+                  subtitle: Text(subtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    action();
+                  },
+                ),
+            ]),
+          ],
+        ),
       ),
     ),
   );

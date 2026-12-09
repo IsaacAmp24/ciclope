@@ -265,16 +265,27 @@ class _CardSheetState extends ConsumerState<_CardSheet> {
                     if (context.mounted) Navigator.pop(context);
                   },
                 ),
-              const Spacer(),
-              if (c == null && !_many)
-                TextButton(
-                  onPressed: () => _save(another: true),
-                  child: const Text('Guardar y otra'),
+              if (c != null) const SizedBox(width: 12),
+              if (c == null && !_many) ...[
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    onPressed: () => _save(another: true),
+                    child: const Text('Guardar y otra'),
+                  ),
                 ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: () => _save(another: false),
-                child: const Text('Guardar'),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: () => _save(another: false),
+                  child: const Text('Guardar'),
+                ),
               ),
             ],
           ),

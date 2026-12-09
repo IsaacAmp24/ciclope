@@ -112,7 +112,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isNew ? 'Mi carrera' : 'Perfil y carrera'),
-        actions: [TextButton(onPressed: _save, child: const Text('Guardar'))],
+        actions: [SaveAction(onPressed: _save)],
       ),
       body: Form(
         key: _form,

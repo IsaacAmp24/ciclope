@@ -7,6 +7,8 @@ import '../../domain/course_style.dart';
 import '../../domain/spaced_repetition.dart';
 import '../../domain/study.dart';
 import '../../providers.dart';
+import '../common.dart';
+import '../theme/app_theme.dart';
 import 'card_sheet.dart';
 
 /// Tarjetas nuevas como máximo por sesión, para que el repaso no se vuelva
@@ -169,36 +171,52 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 '${_done.length} de $_total'
                 '${card.due == null ? ' · nueva' : ''}'
                 '${cardCourse != null && course == null ? ' · ${cardCourse.name}' : ''}',
-                style: theme.textTheme.labelLarge?.copyWith(color: color),
+                style: w(
+                  theme.textTheme.labelLarge,
+                  600,
+                ).copyWith(color: color),
               ),
               const SizedBox(height: 12),
               Expanded(
                 child: GestureDetector(
                   onTap: () => setState(() => _revealed = true),
-                  child: Card.outlined(
+                  child: Card(
                     margin: EdgeInsets.zero,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            card.front,
-                            style: theme.textTheme.headlineSmall,
-                            textAlign: TextAlign.center,
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        padding: const EdgeInsets.all(28),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: box.maxHeight - 56,
                           ),
-                          if (_revealed) ...[
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: Divider(),
-                            ),
-                            SelectableText(
-                              card.back,
-                              style: theme.textTheme.titleMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ],
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                card.front,
+                                style: w(
+                                  theme.textTheme.headlineSmall,
+                                  700,
+                                ).copyWith(letterSpacing: -0.3),
+                                textAlign: TextAlign.center,
+                              ),
+                              if (_revealed) ...[
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 20),
+                                  child: Divider(),
+                                ),
+                                SelectableText(
+                                  card.back,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -251,31 +269,38 @@ class _RateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (bg, fg) = switch (rating) {
-      ReviewRating.otraVez => (scheme.errorContainer, scheme.onErrorContainer),
-      ReviewRating.dificil => (
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-      ),
-      ReviewRating.bien => (scheme.primaryContainer, scheme.onPrimaryContainer),
-      ReviewRating.facil => (
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
-      ),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // El tinte dice qué tan bien salió; el texto queda en las tintas del tema
+    // para que se lea igual en los cinco temas y en modo oscuro.
+    final tint = switch (rating) {
+      ReviewRating.otraVez => scheme.error,
+      ReviewRating.dificil => courseColors[3],
+      ReviewRating.bien => scheme.primary,
+      ReviewRating.facil => courseColors[2],
     };
     return FilledButton(
       style: FilledButton.styleFrom(
-        backgroundColor: bg,
-        foregroundColor: fg,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        backgroundColor: tint.withValues(alpha: 0.16),
+        foregroundColor: scheme.onSurface,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       onPressed: onTap,
       child: Column(
         children: [
-          Text(rating.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(next, style: const TextStyle(fontSize: 11)),
+          Text(
+            rating.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: w(theme.textTheme.labelLarge, 700),
+          ),
+          Text(
+            next,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );
@@ -311,17 +336,17 @@ class _Finished extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              nothingToDo
+            IconTile(
+              icon: nothingToDo
                   ? Icons.check_circle_outline
                   : Icons.celebration_outlined,
-              size: 56,
               color: theme.colorScheme.primary,
+              size: 72,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Text(
               nothingToDo ? 'Nada que repasar por ahora' : '¡Repaso terminado!',
-              style: theme.textTheme.headlineSmall,
+              style: w(theme.textTheme.headlineSmall, 700),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -337,7 +362,9 @@ class _Finished extends StatelessWidget {
                       : '$again te costaron y las volviste a ver',
                 if (when != null) 'Las siguientes tocan $when',
               ].join('.\n'),
-              style: theme.textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),

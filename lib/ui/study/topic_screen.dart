@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/database.dart';
+import '../../domain/course_style.dart';
 import '../../domain/study.dart';
 import '../../providers.dart';
 import '../common.dart';
@@ -120,6 +121,10 @@ class _TopicScreenState extends ConsumerState<TopicScreen> {
               .where((s) => s.topicId == _id)
               .fold(0, (a, s) => a + s.minutes);
 
+    final accent = course == null
+        ? theme.colorScheme.primary
+        : courseColor(course.colorIndex);
+
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _save();
@@ -233,7 +238,10 @@ class _TopicScreenState extends ConsumerState<TopicScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.timer_outlined),
+                    leading: IconTile(
+                      icon: Icons.timer_outlined,
+                      color: accent,
+                    ),
                     title: const Text('Pomodoro'),
                     subtitle: Text(
                       minutes == 0
@@ -262,7 +270,10 @@ class _TopicScreenState extends ConsumerState<TopicScreen> {
                   ),
                   const Divider(height: 1, indent: 16, endIndent: 16),
                   ListTile(
-                    leading: const Icon(Icons.style_outlined),
+                    leading: IconTile(
+                      icon: Icons.style_outlined,
+                      color: accent,
+                    ),
                     title: Text(
                       cards.isEmpty
                           ? 'Tarjetas'

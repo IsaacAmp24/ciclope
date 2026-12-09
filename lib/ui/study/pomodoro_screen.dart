@@ -12,6 +12,7 @@ import '../../domain/course_style.dart';
 import '../../domain/study.dart';
 import '../../providers.dart';
 import '../common.dart';
+import '../theme/app_theme.dart';
 
 /// Abre el pomodoro. Si ya hay uno en curso, muestra ese.
 Future<void> openPomodoro(
@@ -165,8 +166,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               .toList();
 
     return [
-      Text('¿Qué vas a estudiar?', style: theme.textTheme.titleMedium),
-      const SizedBox(height: 8),
+      Text('¿Qué vas a estudiar?', style: w(theme.textTheme.titleMedium, 700)),
+      const SizedBox(height: 10),
       Wrap(
         spacing: 6,
         runSpacing: 6,
@@ -179,6 +180,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 color: courseColor(c.colorIndex),
               ),
               label: Text(c.name),
+              showCheckmark: false,
               selected: _courseId == c.id,
               onSelected: (_) => setState(() {
                 _courseId = c.id;
@@ -187,6 +189,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             ),
           ChoiceChip(
             label: const Text('Otra cosa'),
+            showCheckmark: false,
             selected: _courseId == null,
             onSelected: (_) => setState(() {
               _courseId = null;
@@ -216,39 +219,35 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         ),
       ],
       const SizedBox(height: 20),
-      Text('Concentración', style: theme.textTheme.titleSmall),
-      const SizedBox(height: 6),
-      Wrap(
-        spacing: 6,
-        children: [
-          for (final m in const [15, 25, 45, 50])
-            ChoiceChip(
-              label: Text('$m min'),
-              selected: focus == m,
-              onSelected: (_) => setState(() => _focus = m),
-            ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text('Descanso', style: theme.textTheme.titleSmall),
-      const SizedBox(height: 6),
-      Wrap(
-        spacing: 6,
-        children: [
-          for (final m in const [5, 10, 15])
-            ChoiceChip(
-              label: Text('$m min'),
-              selected: rest == m,
-              onSelected: (_) => setState(() => _rest = m),
-            ),
-        ],
-      ),
-      Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Text(
-          'Cada $longRestEvery pomodoros, el descanso es de $longRestMinutes min. '
-          'Te avisamos cuando termine cada uno, aunque cierres la app.',
-          style: theme.textTheme.bodySmall,
+      Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _MinutesPicker(
+                label: 'Concentración',
+                options: const [15, 25, 45, 50],
+                value: focus,
+                onChanged: (m) => setState(() => _focus = m),
+              ),
+              const SizedBox(height: 14),
+              _MinutesPicker(
+                label: 'Descanso',
+                options: const [5, 10, 15],
+                value: rest,
+                onChanged: (m) => setState(() => _rest = m),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Cada $longRestEvery pomodoros, descanso de $longRestMinutes min.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       const SizedBox(height: 24),
@@ -287,12 +286,19 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
       Center(
         child: Text(
           focus ? (course?.name ?? 'Estudio') : 'Descanso',
-          style: theme.textTheme.headlineSmall,
+          style: w(theme.textTheme.headlineSmall, 700),
           textAlign: TextAlign.center,
         ),
       ),
       if (focus && topic != null)
-        Center(child: Text(topic.title, style: theme.textTheme.bodyMedium)),
+        Center(
+          child: Text(
+            topic.title,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       const SizedBox(height: 24),
       _Dial(
         progress: progress,
@@ -363,13 +369,13 @@ class _Dial extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: SizedBox.square(
-        dimension: 240,
+        dimension: 260,
         child: Stack(
           fit: StackFit.expand,
           children: [
             CircularProgressIndicator(
               value: progress,
-              strokeWidth: 12,
+              strokeWidth: 14,
               strokeCap: StrokeCap.round,
               color: color,
               backgroundColor: color.withValues(alpha: 0.15),
@@ -380,7 +386,8 @@ class _Dial extends StatelessWidget {
                 children: [
                   Text(
                     big,
-                    style: theme.textTheme.displayMedium?.copyWith(
+                    style: w(theme.textTheme.displayMedium, 700).copyWith(
+                      letterSpacing: -1.5,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -390,7 +397,9 @@ class _Dial extends StatelessWidget {
                     child: Text(
                       small,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -416,16 +425,54 @@ class _TodaySummary extends StatelessWidget {
     return MetricRow(
       children: [
         MetricTile(
-          icon: Icons.today_outlined,
           label: 'Hoy',
           value: fmtMinutes(study.minutesOn(now)),
           footnote: pomodoros == 1 ? '1 pomodoro' : '$pomodoros pomodoros',
         ),
         MetricTile(
-          icon: Icons.date_range_outlined,
           label: 'Esta semana',
           value: fmtMinutes(study.minutesThisWeek(now)),
           footnote: 'Meta: ${fmtMinutes(study.weeklyGoal)}',
+        ),
+      ],
+    );
+  }
+}
+
+/// Minutos a elegir, en una fila de opciones iguales.
+class _MinutesPicker extends StatelessWidget {
+  const _MinutesPicker({
+    required this.label,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final List<int> options;
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: w(theme.textTheme.bodyMedium, 600)),
+        const SizedBox(height: 8),
+        SegmentedButton<int>(
+          showSelectedIcon: false,
+          segments: [
+            for (final m in options)
+              ButtonSegment(value: m, label: Text('$m min')),
+          ],
+          // Un valor guardado que no está entre las opciones no marca ninguna.
+          emptySelectionAllowed: true,
+          selected: {if (options.contains(value)) value},
+          onSelectionChanged: (v) {
+            if (v.isNotEmpty) onChanged(v.first);
+          },
         ),
       ],
     );

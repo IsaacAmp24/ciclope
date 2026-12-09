@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/grade_calculator.dart';
+import 'theme/app_theme.dart';
 
 String fmtGrade(double? g) => g == null ? '—' : g.toStringAsFixed(1);
 
@@ -101,10 +102,11 @@ class MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card.filled(
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -114,18 +116,20 @@ class MetricTile extends StatelessWidget {
             ],
             Text(
               value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: valueColor,
-                fontWeight: FontWeight.w600,
-              ),
+              style: w(
+                theme.textTheme.headlineSmall,
+                700,
+              ).copyWith(color: valueColor, letterSpacing: -0.5),
             ),
-            Text(label, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
             if (footnote != null)
               Text(
                 footnote!,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                style: theme.textTheme.labelSmall?.copyWith(color: muted),
               ),
           ],
         ),
@@ -136,7 +140,7 @@ class MetricTile extends StatelessWidget {
 
 /// Fila de [MetricTile] con la misma altura.
 class MetricRow extends StatelessWidget {
-  const MetricRow({super.key, required this.children, this.spacing = 8});
+  const MetricRow({super.key, required this.children, this.spacing = 10});
   final List<Widget> children;
   final double spacing;
 
@@ -318,3 +322,47 @@ Future<DateTime?> pickDate(BuildContext context, DateTime? initial) =>
 
 void snack(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+/// Ícono sobre un cuadrado redondeado del mismo color, suave.
+class IconTile extends StatelessWidget {
+  const IconTile({
+    super.key,
+    required this.icon,
+    required this.color,
+    this.size = 38,
+  });
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(size * 0.32),
+    ),
+    child: Icon(icon, size: size / 2, color: color),
+  );
+}
+
+/// Botón "Guardar" de la barra superior de un formulario.
+class SaveAction extends StatelessWidget {
+  const SaveAction({super.key, required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 12),
+    child: FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        visualDensity: VisualDensity.compact,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+      ),
+      child: const Text('Guardar'),
+    ),
+  );
+}

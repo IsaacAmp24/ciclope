@@ -83,7 +83,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                 if (context.mounted) Navigator.of(context).pop();
               },
             ),
-          TextButton(onPressed: _save, child: const Text('Guardar')),
+          SaveAction(onPressed: _save),
         ],
       ),
       body: Form(
